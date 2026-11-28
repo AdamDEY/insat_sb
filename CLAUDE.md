@@ -54,7 +54,7 @@ Create a folder when its first file is needed.
 - Tokens live in `src/global.css`: `text-title-m`, `font-display`, `rounded-card`, `px-gutter`, `h-touch`, `bg-navy-900`, `text-cs`. Add a custom name there and in `src/theme/register-class-names.ts` (loaded first by `index.js`).
 - Screen content comes from the design canvas (one `project/<Screen>.dc.html` per screen; ask the maintainer for the link). `DESIGN.md` lists screens but not their content.
 - Light only. Both Uniwind theme variants hold the same values.
-- Check `src/components/` first: `Screen`, `ScreenHeader`, `AppText`, `AppButton`, `IconButton`, `FormField`, `FormSection`, `FilterChip`, `SegmentedControl`, `SubunitTag`, `StatusPill`, `EventCard`, `DateBlock`, `InfoBanner`, `ProgressBar`.
+- Check `src/components/` first: `Screen`, `ScreenHeader`, `AppText`, `AppButton`, `IconButton`, `FormField`, `FormSection`, `FilterChip`, `SegmentedControl`, `SubunitTag`, `StatusPill`, `EventCard`, `DateBlock`, `InfoBanner`, `ProgressBar`. Admin: `AdminTabScreen`, `AdminHeader`, `AdminFormScreen`, `ChoiceTags`, `SelectField`, `LockedField`, `UploadZone`, `MemberPicker`, `PermissionList`, `TeamGroup`, `PointsRulePicker`, `StatTile`, `TaskCard`, `SectionHeading`.
 
 ## UI rules
 
