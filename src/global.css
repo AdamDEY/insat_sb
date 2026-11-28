@@ -1,4 +1,4 @@
-/* HeroUI Native + Uniwind (Tailwind CSS v4) entry. Add design tokens in an @theme block. */
+/* HeroUI Native + Uniwind (Tailwind CSS v4) entry. Tokens come from DESIGN.md. */
 
 @import "tailwindcss";
 @import "uniwind";
@@ -6,3 +6,251 @@
 
 /* Let Tailwind see HeroUI Native's class names (path is relative to src/). */
 @source "../node_modules/heroui-native/lib";
+
+/*
+ * HeroUI theme variables mapped to the design. The design is light only
+ * (app.json forces it); both variants exist because Uniwind needs matching sets.
+ */
+@layer theme {
+  :root {
+    @variant light {
+      --background: #f3f6f9;
+      --foreground: #0b1220;
+      --surface: #ffffff;
+      --surface-foreground: #0b1220;
+      --overlay: #ffffff;
+      --overlay-foreground: #0b1220;
+      --muted: #64748b;
+      --default: #f1f5f9;
+      --default-foreground: #334155;
+      --accent: #00629b;
+      --accent-foreground: #ffffff;
+      --success: #15803d;
+      --success-foreground: #ffffff;
+      --warning: #b45309;
+      --warning-foreground: #ffffff;
+      --danger: #b91c1c;
+      --danger-foreground: #ffffff;
+      --field-background: #ffffff;
+      --field-foreground: #0b1220;
+      --field-placeholder: #64748b;
+      --field-border: #cbd5e1;
+      --field-border-width: 1px;
+      --field-radius: 12px;
+      --segment: #ffffff;
+      --segment-foreground: #0b1220;
+      --border: #e2e8f0;
+      --separator: #e2e8f0;
+      --focus: #00629b;
+      --link: #00629b;
+      --surface-shadow: 0 0 0 0 transparent;
+      --overlay-shadow: 0 0 0 0 transparent;
+      --field-shadow: 0 0 0 0 transparent;
+    }
+
+    @variant dark {
+      --background: #f3f6f9;
+      --foreground: #0b1220;
+      --surface: #ffffff;
+      --surface-foreground: #0b1220;
+      --overlay: #ffffff;
+      --overlay-foreground: #0b1220;
+      --muted: #64748b;
+      --default: #f1f5f9;
+      --default-foreground: #334155;
+      --accent: #00629b;
+      --accent-foreground: #ffffff;
+      --success: #15803d;
+      --success-foreground: #ffffff;
+      --warning: #b45309;
+      --warning-foreground: #ffffff;
+      --danger: #b91c1c;
+      --danger-foreground: #ffffff;
+      --field-background: #ffffff;
+      --field-foreground: #0b1220;
+      --field-placeholder: #64748b;
+      --field-border: #cbd5e1;
+      --field-border-width: 1px;
+      --field-radius: 12px;
+      --segment: #ffffff;
+      --segment-foreground: #0b1220;
+      --border: #e2e8f0;
+      --separator: #e2e8f0;
+      --focus: #00629b;
+      --link: #00629b;
+      --surface-shadow: 0 0 0 0 transparent;
+      --overlay-shadow: 0 0 0 0 transparent;
+      --field-shadow: 0 0 0 0 transparent;
+    }
+  }
+}
+
+/*
+ * Design tokens HeroUI has no slot for. `static` keeps them readable with useCSSVariable.
+ * Custom text, font, spacing and radius names are mirrored in theme/register-class-names.ts.
+ */
+@theme static {
+  /* Brand */
+  --color-accent-pressed: #004e7c;
+  --color-brand-ring: #0a77b5;
+  --color-sky: #38bdf8;
+  --color-brand-tint: #e0f2fe;
+  --color-brand-tint-soft: #f0f9ff;
+  --color-brand-tint-border: #bae6fd;
+  --color-on-tint-strong: #0c4a6e;
+  --color-on-tint: #075985;
+  --color-on-tint-icon: #0369a1;
+
+  /* Navy (dark surfaces) */
+  --color-navy-900: #071a2c;
+  --color-navy-800: #0e2a42;
+  --color-navy-700: #12304a;
+  --color-navy-600: #1e3a52;
+  --color-navy-500: #24425e;
+  --color-navy-400: #2b4560;
+  --color-navy-dashed: #3b5b78;
+  --color-on-navy: #ffffff;
+  --color-on-navy-secondary: #cfe3f5;
+  --color-on-navy-body: #b8c7d6;
+  --color-on-navy-muted: #9fb3c8;
+
+  /* Scanner */
+  --color-scan-bg: #0b0f14;
+  --color-scan-viewfinder: #151b22;
+  --color-scan-surface: #1f2933;
+  --color-scan-border: #3e4c59;
+  --color-scan-muted: #9aa5b1;
+  --color-scan-body: #cbd2d9;
+  --color-scan-in: #22c55e;
+  --color-scan-out: #38bdf8;
+  --color-scan-ok-bg: #14532d;
+  --color-scan-ok: #22c55e;
+  --color-scan-warn-bg: #713f12;
+  --color-scan-warn: #facc15;
+  --color-scan-err-bg: #7f1d1d;
+  --color-scan-err: #f87171;
+
+  /* Neutrals. `ink` is `foreground`, secondary meta is `muted`. */
+  --color-ink: #0b1220;
+  --color-ink-secondary: #334155;
+  --color-ink-body: #475569;
+  --color-icon-muted: #94a3b8;
+  --color-border-input: #cbd5e1;
+  --color-fill-subtle: #f1f5f9;
+  --color-fill-disabled: #f8fafc;
+
+  /* Semantic */
+  --color-success-strong: #166534;
+  --color-success-deep: #14532d;
+  --color-success-bg: #dcfce7;
+  --color-success-bg-soft: #f0fdf4;
+  --color-success-border: #bbf7d0;
+  --color-warning-strong: #92400e;
+  --color-warning-deep: #78350f;
+  --color-warning-solid: #f59e0b;
+  --color-warning-bg: #fef3c7;
+  --color-warning-bg-soft: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-danger-border: #fecaca;
+  --color-badge: #dc2626;
+  --color-quota: #9a3412;
+  --color-quota-bg: #fff7ed;
+  --color-quota-border: #fdba74;
+
+  /* Subunits: solid, tint, and the on-solid button shade where the design has one */
+  --color-sb: #00629b;
+  --color-sb-tint: #e0f2fe;
+  --color-sb-dark: #004e7c;
+  --color-cs: #c2410c;
+  --color-cs-tint: #ffedd5;
+  --color-cs-dark: #9a3412;
+  --color-cs-ring: #ea580c;
+  --color-ras: #0f766e;
+  --color-ras-tint: #ccfbf1;
+  --color-ias: #4338ca;
+  --color-ias-tint: #e0e7ff;
+  --color-pes: #a16207;
+  --color-pes-tint: #fef3c7;
+  --color-aess: #1d4ed8;
+  --color-aess-tint: #dbeafe;
+  --color-sight: #15803d;
+  --color-sight-tint: #dcfce7;
+  --color-embs: #be123c;
+  --color-embs-tint: #ffe4e6;
+  --color-wie: #7e22ce;
+  --color-wie-tint: #f3e8ff;
+
+  /* Families are embedded by the expo-font plugin; pick the weight with font-medium etc. */
+  --font-display: "Space Grotesk";
+  --font-ui: "Inter";
+  --font-code: "JetBrains Mono";
+
+  /* Type scale (size / line height in px) */
+  --text-score: 46px;
+  --text-score--line-height: 46px;
+  --text-rank: 36px;
+  --text-rank--line-height: 36px;
+  --text-hero: 34px;
+  --text-hero--line-height: 38px;
+  --text-title-xl: 30px;
+  --text-title-xl--line-height: 36px;
+  --text-title-l: 28px;
+  --text-title-l--line-height: 31px;
+  --text-call-title: 26px;
+  --text-call-title--line-height: 29px;
+  --text-title-m: 24px;
+  --text-title-m--line-height: 29px;
+  --text-title-s: 22px;
+  --text-title-s--line-height: 27px;
+  --text-title-xs: 20px;
+  --text-title-xs--line-height: 24px;
+  --text-stat: 20px;
+  --text-stat--line-height: 22px;
+  --text-section: 16px;
+  --text-section--line-height: 21px;
+  --text-card-title: 15px;
+  --text-card-title--line-height: 20px;
+  --text-lead: 15px;
+  --text-lead--line-height: 23px;
+  --text-body: 14px;
+  --text-body--line-height: 22px;
+  --text-button: 15px;
+  --text-button--line-height: 20px;
+  --text-row: 13.5px;
+  --text-row--line-height: 19px;
+  --text-label: 13px;
+  --text-label--line-height: 17px;
+  --text-meta: 12.5px;
+  --text-meta--line-height: 18px;
+  --text-small: 12px;
+  --text-small--line-height: 17px;
+  --text-caption: 11.5px;
+  --text-caption--line-height: 15px;
+  --text-nav: 11px;
+  --text-nav--line-height: 14px;
+  --text-overline: 10.5px;
+  --text-overline--line-height: 13px;
+  --text-code: 14px;
+  --text-code--line-height: 18px;
+
+  /* Layout. The 4px steps (p-3.5 = 14) come from Tailwind. */
+  --spacing-gutter: 20px;
+  --spacing-touch: 44px;
+  --spacing-button: 54px;
+  --spacing-input: 46px;
+  --spacing-chip: 36px;
+  --spacing-nav: 84px;
+
+  /* Radius (named so HeroUI's own radius scale stays intact) */
+  --radius-bar: 3px;
+  --radius-tag: 6px;
+  --radius-small: 10px;
+  --radius-control: 12px;
+  --radius-button: 14px;
+  --radius-banner: 16px;
+  --radius-card: 18px;
+  --radius-hero: 20px;
+  --radius-ticket: 22px;
+  --radius-viewfinder: 24px;
+  --radius-sheet: 26px;
+}
