@@ -48,6 +48,14 @@ On a fresh clone, typecheck fails on the `global.css` import until Expo has gene
 
 Create a folder when its first file is needed.
 
+## Design system
+
+- `DESIGN.md` is the source of truth for tokens, components, screens and points rules.
+- Tokens live in `src/global.css`: `text-title-m`, `font-display`, `rounded-card`, `px-gutter`, `h-touch`, `bg-navy-900`, `text-cs`. Add a custom name there and in `src/theme/register-class-names.ts` (loaded first by `index.js`).
+- Screen content comes from the design canvas (one `project/<Screen>.dc.html` per screen; ask the maintainer for the link). `DESIGN.md` lists screens but not their content.
+- Light only. Both Uniwind theme variants hold the same values.
+- Check `src/components/` first: `Screen`, `ScreenHeader`, `AppText`, `AppButton`, `IconButton`, `FormField`, `FormSection`, `FilterChip`, `SegmentedControl`, `SubunitTag`, `StatusPill`, `EventCard`, `DateBlock`, `InfoBanner`, `ProgressBar`.
+
 ## UI rules
 
 1. **Use a HeroUI component first.** Build a custom one only when HeroUI has nothing suitable, and put it in `src/components/`.
