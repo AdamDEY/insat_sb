@@ -21,6 +21,7 @@ const VARIANTS = {
   meta: 'font-ui text-meta text-muted',
   small: 'font-ui text-small text-muted',
   caption: 'font-ui text-caption font-semibold text-muted',
+  nav: 'font-ui text-nav font-medium text-muted',
   overline: 'font-ui text-overline font-bold uppercase tracking-[0.5px] text-muted',
   code: 'font-code text-code font-medium tracking-[1.5px] text-ink',
 } as const;

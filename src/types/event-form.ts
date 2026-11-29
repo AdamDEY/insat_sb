@@ -1,6 +1,5 @@
+import type { EventKind } from '@/types/event';
 import type { SubunitId } from '@/types/subunit';
-
-export type EventKind = 'workshop' | 'training' | 'hackathon' | 'gathering';
 
 export type Option = { value: string; label: string };
 

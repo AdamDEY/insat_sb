@@ -11,4 +11,8 @@ export type Subunit = {
   solidText: string;
   /** Text on the tint at small sizes, e.g. avatar initials. */
   onTintText: string;
+  /** Hero header: its small text, button fill and ring decoration. */
+  tintText: string;
+  heroButtonBg: string;
+  heroRing: string;
 };

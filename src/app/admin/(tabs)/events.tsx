@@ -1,5 +1,5 @@
-import { AdminPlaceholder } from '@/components/admin-placeholder';
+import { TabPlaceholder } from '@/components/tab-placeholder';
 
 export default function AdminEventsScreen() {
-  return <AdminPlaceholder title="Events" />;
+  return <TabPlaceholder title="Events" />;
 }

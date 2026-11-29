@@ -1,6 +1,7 @@
 // Options and the sample draft come from the design canvas, screen 15.
 import { POINTS_RULES } from '@/data/points-rules';
-import type { EventDraft, EventKind, Option } from '@/types/event-form';
+import type { EventKind } from '@/types/event';
+import type { EventDraft, Option } from '@/types/event-form';
 
 const RULE_BY_KIND: Record<EventKind, string> = {
   workshop: 'workshop',

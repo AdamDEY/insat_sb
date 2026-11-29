@@ -13,10 +13,10 @@ export function DateBlock({ date }: DateBlockProps) {
   const { month, day } = getDateParts(date);
 
   return (
-    <View className="w-13 items-center justify-center rounded-button bg-fill-subtle py-2">
+    <View className="w-13 items-center justify-center self-stretch rounded-button bg-fill-subtle py-2">
       <AppText variant="overline">{month}</AppText>
       <AppText variant="stat" className="text-title-s">
-        {Number(day)}
+        {day}
       </AppText>
     </View>
   );
