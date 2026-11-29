@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useCanGoBack } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -17,9 +17,13 @@ type OnboardingScreenProps = {
   children: ReactNode;
 };
 
-/** White screen with 24px sides and a back button. Children can pin to the bottom with `mt-auto`. */
+/**
+ * White screen with 24px sides and a back button when there's history. Children can pin to the
+ * bottom with `mt-auto`.
+ */
 export function OnboardingScreen({ headerAccessory, children }: OnboardingScreenProps) {
   const insets = useSafeAreaInsets();
+  const canGoBack = useCanGoBack();
 
   return (
     <View className="flex-1 bg-surface">
@@ -33,11 +37,12 @@ export function OnboardingScreen({ headerAccessory, children }: OnboardingScreen
         }}>
         <View className="flex-1 px-6">
           <View className="flex-row items-center justify-between gap-3">
-            <IconButton
-              icon={ChevronLeft}
-              accessibilityLabel="Back"
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            />
+            {canGoBack ? (
+              <IconButton icon={ChevronLeft} accessibilityLabel="Back" onPress={() => router.back()} />
+            ) : (
+              // Nothing to return to, e.g. after signing out. Holds the row's height.
+              <View className="size-touch" />
+            )}
             {headerAccessory}
           </View>
           {children}

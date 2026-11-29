@@ -13,6 +13,7 @@ type ProfileMenuProps = {
   certificatesAvailable: number;
   showsNameInRankings: boolean;
   onShowsNameInRankingsChange: (value: boolean) => void;
+  onSignOut: () => void;
 };
 
 /** Account links and settings. Rows get a destination when their screens exist. */
@@ -21,6 +22,7 @@ export function ProfileMenu({
   certificatesAvailable,
   showsNameInRankings,
   onShowsNameInRankingsChange,
+  onSignOut,
 }: ProfileMenuProps) {
   return (
     <ListGroup className="overflow-hidden rounded-card border border-border p-0 shadow-none">
@@ -58,7 +60,7 @@ export function ProfileMenu({
       <Separator />
       <MenuRow label="Download my attendance data" />
       <Separator />
-      <ListGroup.Item accessibilityRole="button" className={ROW}>
+      <ListGroup.Item accessibilityRole="button" className={ROW} onPress={onSignOut}>
         <ListGroup.ItemContent>
           <AppText className="font-semibold text-danger">Sign out</AppText>
         </ListGroup.ItemContent>
