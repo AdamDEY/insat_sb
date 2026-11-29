@@ -14,7 +14,7 @@ Mobile app for iOS and Android.
 - Icons: Lucide (`lucide-react-native`)
 - Package manager: **npm** (`package-lock.json`). Use `npx`, and `npx expo install <pkg>` to add packages.
 - iOS and Android only. HeroUI Native is not supported on web, so don't build or test for web.
-- Backend: not chosen yet. Don't add networking or a backend until asked.
+- Backend: **Supabase** (project ref `kobvegnbxaoqaforaadx`; MCP server `supabase` in `.mcp.json`). The app isn't connected to it yet: don't add networking, a Supabase client or schema changes until asked.
 - Agent skills: `react-native-best-practices` and `react-navigation` in `.agents/skills/` (linked from `.claude/skills/`, pinned in `skills-lock.json`).
 
 ## Commands
