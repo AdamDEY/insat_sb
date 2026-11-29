@@ -14,10 +14,16 @@ export type MemberProfile = {
   initials: string;
   /** E.g. "RT · 3rd year". */
   detail: string;
-  isVerifiedIeee: boolean;
-  badges: readonly Badge[];
+  /** Left out until IEEE membership can be checked. */
+  isVerifiedIeee?: boolean;
   following: readonly SubunitId[];
-  applicationsUnderReview: number;
-  certificatesAvailable: number;
-  showsNameInRankings: boolean;
+};
+
+/** The columns of `public.profiles` that the app reads. */
+export type ProfileRow = {
+  first_name: string;
+  last_name: string;
+  study_field: string;
+  study_year: number;
+  interest_ids: SubunitId[];
 };
