@@ -1,5 +1,5 @@
 /** Parses `YYYY-MM-DD` as a local date. `new Date()` would read it as UTC. */
-function parseDate(isoDate: string) {
+export function parseDate(isoDate: string) {
   const [year, month, day] = isoDate.slice(0, 10).split('-').map(Number);
 
   return new Date(year, month - 1, day);
@@ -22,4 +22,20 @@ export function formatLongDate(date: Date) {
   const month = date.toLocaleDateString('en-US', { month: 'long' });
 
   return `${weekday}, ${date.getDate()} ${month}`;
+}
+
+/** The local calendar day as `YYYY-MM-DD`. `toISOString()` would shift it to UTC. */
+export function toIsoDate(date: Date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/** E.g. "14 March 2004". */
+export function formatFullDate(isoDate: string) {
+  const date = parseDate(isoDate);
+  const month = date.toLocaleDateString('en-US', { month: 'long' });
+
+  return `${date.getDate()} ${month} ${date.getFullYear()}`;
 }

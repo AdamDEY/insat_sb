@@ -5,7 +5,9 @@ import { View } from 'react-native';
 import { AppButton } from '@/components/app-button';
 import { AppText } from '@/components/app-text';
 import { ConsentCheckbox } from '@/components/consent-checkbox';
+import { DateField } from '@/components/date-field';
 import { FormField } from '@/components/form-field';
+import { InfoBanner } from '@/components/info-banner';
 import { OnboardingScreen } from '@/components/onboarding-screen';
 import { SelectField } from '@/components/select-field';
 import { SubunitToggleGroup } from '@/components/subunit-toggle-group';
@@ -15,23 +17,53 @@ import {
   STUDY_FIELD_OPTIONS,
   STUDY_YEAR_OPTIONS,
 } from '@/data/sign-up';
+import { useSignUp } from '@/hooks/useSignUp';
+import { getSignUpErrors } from '@/lib/sign-up';
 import type { SignUpDraft } from '@/types/auth';
 
 const INPUT_CLASS = 'h-12';
+// Only where the date wheel starts; it isn't an age rule.
+const TYPICAL_STUDENT_AGE = 20;
 
 /**
- * Screen 03 of the design. No account is created yet: the button opens the feed. Only the consent
- * is required, since the design states no other rules.
+ * Screen 03 of the design, with the name split in two and phone and birth date added.
+ * Creates the account in Supabase.
  */
 export default function SignUpScreen() {
   const [draft, setDraft] = useState(EMPTY_SIGN_UP);
   const setField = <K extends keyof SignUpDraft>(field: K, value: SignUpDraft[K]) =>
     setDraft((current) => ({ ...current, [field]: value }));
-  const openFeed = () => {
-    // Drops sign in from underneath, so the feed can't be swiped back to it.
-    if (router.canDismiss()) router.dismissAll();
-    router.replace('/');
+  const { signUp, isSubmitting, failure } = useSignUp();
+  const [hasTried, setHasTried] = useState(false);
+  const [isAwaitingConfirmation, setIsAwaitingConfirmation] = useState(false);
+  // Quiet until the first attempt, then updated as the person fixes things.
+  const errors = hasTried ? getSignUpErrors(draft) : {};
+  const today = new Date();
+
+  const submit = async () => {
+    setHasTried(true);
+    if (Object.keys(getSignUpErrors(draft)).length > 0) return;
+
+    // With a session, the root layout leaves this screen by itself.
+    const result = await signUp(draft);
+    if (result === 'needsConfirmation') setIsAwaitingConfirmation(true);
   };
+
+  if (isAwaitingConfirmation) {
+    return (
+      <OnboardingScreen>
+        <AppText variant="titleL" accessibilityRole="header" className="mt-6">
+          Check your email
+        </AppText>
+        <AppText className="mt-1.5">
+          Open the confirmation link sent to {draft.email.trim()}, then sign in.
+        </AppText>
+        <View className="mt-auto pt-6">
+          <AppButton label="Back to sign in" onPress={() => router.dismissTo('/sign-in')} />
+        </View>
+      </OnboardingScreen>
+    );
+  }
 
   return (
     <OnboardingScreen
@@ -46,19 +78,35 @@ export default function SignUpScreen() {
       <AppText className="mt-1.5">One account for every subunit. Takes a minute.</AppText>
 
       <View className="mt-6 gap-3.5">
-        <FormField
-          label="Full name"
-          value={draft.fullName}
-          onChangeText={(fullName) => setField('fullName', fullName)}
-          autoCapitalize="words"
-          autoComplete="name"
-          textContentType="name"
-          className={INPUT_CLASS}
-        />
+        <View className="flex-row gap-3">
+          <FormField
+            label="First name"
+            value={draft.firstName}
+            onChangeText={(firstName) => setField('firstName', firstName)}
+            error={errors.firstName}
+            autoCapitalize="words"
+            autoComplete="given-name"
+            textContentType="givenName"
+            className={INPUT_CLASS}
+            containerClassName="flex-1"
+          />
+          <FormField
+            label="Last name"
+            value={draft.lastName}
+            onChangeText={(lastName) => setField('lastName', lastName)}
+            error={errors.lastName}
+            autoCapitalize="words"
+            autoComplete="family-name"
+            textContentType="familyName"
+            className={INPUT_CLASS}
+            containerClassName="flex-1"
+          />
+        </View>
         <FormField
           label="INSAT email"
           value={draft.email}
           onChangeText={(email) => setField('email', email)}
+          error={errors.email}
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
@@ -66,12 +114,32 @@ export default function SignUpScreen() {
           textContentType="username"
           className={INPUT_CLASS}
         />
+        <FormField
+          label="Phone number"
+          value={draft.phone}
+          onChangeText={(phone) => setField('phone', phone)}
+          error={errors.phone}
+          keyboardType="phone-pad"
+          autoComplete="tel"
+          textContentType="telephoneNumber"
+          className={INPUT_CLASS}
+        />
+        <DateField
+          label="Birth date"
+          value={draft.birthDate}
+          onChange={(birthDate) => setField('birthDate', birthDate)}
+          initialDate={new Date(today.getFullYear() - TYPICAL_STUDENT_AGE, 0, 1)}
+          maximumDate={today}
+          error={errors.birthDate}
+          triggerClassName={INPUT_CLASS}
+        />
         <View className="flex-row gap-3">
           <SelectField
             label="Field"
             options={STUDY_FIELD_OPTIONS}
             value={draft.field}
             onChange={(field) => setField('field', field)}
+            error={errors.field}
             containerClassName="flex-1"
             triggerClassName={INPUT_CLASS}
           />
@@ -80,6 +148,7 @@ export default function SignUpScreen() {
             options={STUDY_YEAR_OPTIONS}
             value={draft.year}
             onChange={(year) => setField('year', year)}
+            error={errors.year}
             containerClassName="flex-1"
             triggerClassName={INPUT_CLASS}
           />
@@ -97,6 +166,7 @@ export default function SignUpScreen() {
           label="Password"
           value={draft.password}
           onChangeText={(password) => setField('password', password)}
+          error={errors.password}
           secureTextEntry
           autoCapitalize="none"
           autoComplete="new-password"
@@ -130,11 +200,21 @@ export default function SignUpScreen() {
         />
       </View>
 
-      <View className="mt-auto pt-6">
+      <View className="mt-auto gap-3 pt-6">
+        {failure ? (
+          <View accessibilityLiveRegion="polite">
+            <InfoBanner tone="warning" message={failure} />
+          </View>
+        ) : null}
+        {hasTried && Object.keys(errors).length > 0 ? (
+          <View accessibilityLiveRegion="polite">
+            <InfoBanner tone="warning" message="Check the highlighted fields above." />
+          </View>
+        ) : null}
         <AppButton
-          label="Create account"
-          isDisabled={!draft.hasConsented}
-          onPress={openFeed}
+          label={isSubmitting ? 'Creating account…' : 'Create account'}
+          isDisabled={!draft.hasConsented || isSubmitting}
+          onPress={submit}
         />
       </View>
     </OnboardingScreen>

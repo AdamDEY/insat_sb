@@ -1,4 +1,4 @@
-import { cn, Select } from 'heroui-native';
+import { cn, FieldError, Select } from 'heroui-native';
 import { View } from 'react-native';
 
 import { FieldLabel } from '@/components/field-label';
@@ -14,6 +14,7 @@ type SelectFieldProps = {
   containerClassName?: string;
   /** Overrides the trigger, e.g. a taller control. */
   triggerClassName?: string;
+  error?: string;
 };
 
 /** Labelled single choice from a short list. */
@@ -24,6 +25,7 @@ export function SelectField({
   onChange,
   containerClassName,
   triggerClassName,
+  error,
 }: SelectFieldProps) {
   return (
     <View className={cn('gap-1.5', containerClassName)}>
@@ -39,6 +41,7 @@ export function SelectField({
           accessibilityLabel={`${label}: ${value?.label ?? 'not chosen'}`}
           className={cn(
             'h-input rounded-control border border-border-input bg-surface px-3 py-0 shadow-none',
+            error && 'border-danger',
             triggerClassName,
           )}>
           <Select.Value
@@ -63,6 +66,7 @@ export function SelectField({
           </Select.Content>
         </Select.Portal>
       </Select>
+      {error ? <FieldError isInvalid>{error}</FieldError> : null}
     </View>
   );
 }
