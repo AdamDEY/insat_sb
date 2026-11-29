@@ -7,10 +7,13 @@ import type { Option } from '@/types/event-form';
 type SelectFieldProps = {
   label: string;
   options: readonly Option[];
-  value: Option;
+  /** Leave empty to show "Choose" until the person picks. */
+  value?: Option;
   onChange: (value: Option) => void;
   /** Applies to the wrapper, e.g. `flex-1` for side-by-side fields. */
   containerClassName?: string;
+  /** Overrides the trigger, e.g. a taller control. */
+  triggerClassName?: string;
 };
 
 /** Labelled single choice from a short list. */
@@ -20,6 +23,7 @@ export function SelectField({
   value,
   onChange,
   containerClassName,
+  triggerClassName,
 }: SelectFieldProps) {
   return (
     <View className={cn('gap-1.5', containerClassName)}>
@@ -32,12 +36,15 @@ export function SelectField({
           }
         }}>
         <Select.Trigger
-          accessibilityLabel={`${label}: ${value.label}`}
-          className="h-input rounded-control border border-border-input bg-surface px-3 py-0 shadow-none">
+          accessibilityLabel={`${label}: ${value?.label ?? 'not chosen'}`}
+          className={cn(
+            'h-input rounded-control border border-border-input bg-surface px-3 py-0 shadow-none',
+            triggerClassName,
+          )}>
           <Select.Value
             placeholder="Choose"
             numberOfLines={1}
-            className="flex-1 font-ui text-card-title text-ink"
+            className={cn('flex-1 font-ui text-card-title', value ? 'text-ink' : 'text-muted')}
           />
           <Select.TriggerIndicator />
         </Select.Trigger>
