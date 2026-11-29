@@ -1,25 +1,27 @@
 import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { cn } from 'heroui-native';
+import { cn, type BottomSheetRef } from 'heroui-native';
 import { Calendar, MapPin } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/app-button';
 import { AppText } from '@/components/app-text';
-import { CheckList } from '@/components/check-list';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { DataState } from '@/components/data-state';
 import { EventHero } from '@/components/event-hero';
+import { FailureBanner } from '@/components/failure-banner';
 import { InfoTile } from '@/components/info-tile';
+import { RegisterSheet } from '@/components/register-sheet';
 import { Screen } from '@/components/screen';
 import { ScreenHeader } from '@/components/screen-header';
-import { ScoreNote } from '@/components/score-note';
-import { TrainerList } from '@/components/trainer-list';
-import { EVENT_DETAILS } from '@/data/event-details';
-import { FEED } from '@/data/home-feed';
 import { SUBUNITS } from '@/data/subunits';
+import { useAction } from '@/hooks/useAction';
+import { useAsyncData } from '@/hooks/useAsyncData';
 import { getDateParts } from '@/lib/date';
-import { getRegistrationInfo } from '@/lib/events';
+import { formatShortDate, getRegistrationInfo } from '@/lib/events';
+import { cancelRegistration, fetchEvent, registerForEvent } from '@/lib/events-api';
 
 // The design reserves 52 above the buttons on the coloured hero and 30 below the bar.
 const MIN_TOP_INSET = 52;
@@ -43,20 +45,27 @@ export default function EventDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
-  const event = FEED.find((item) => item.id === id);
+  const load = useCallback(() => fetchEvent(id), [id]);
+  const { data: event, hasFailed, reload } = useAsyncData(load);
+  const { run, isBusy, failure } = useAction();
+  const sheetRef = useRef<BottomSheetRef>(null);
+  const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
 
-  if (!event || event.kind === 'achievement') {
+  if (!event) {
     return (
       <Screen>
-        <ScreenHeader title="Event not found" showBack />
+        <ScreenHeader title={event === null ? 'Event not found' : 'Event'} showBack />
+        <DataState isLoading={event === undefined} hasFailed={hasFailed} onRetry={reload} />
       </Screen>
     );
   }
 
-  const details = EVENT_DETAILS[event.id] ?? {};
   const host = SUBUNITS[event.hostId];
   const { weekday, dayOfMonth, month } = getDateParts(event.startsAt);
-  const registration = getRegistrationInfo(event, details);
+  const registration = getRegistrationInfo(event);
+  const coHosts = event.coHostIds.map((coHost) => SUBUNITS[coHost].name).join(', ');
+  const endNote =
+    event.endsOn === event.startsAt ? '' : ` · ends ${formatShortDate(event.endsOn)}`;
 
   return (
     <View className="flex-1 bg-surface">
@@ -66,10 +75,10 @@ export default function EventDetailsScreen() {
         <View className={cn('absolute -top-96 start-0 end-0 h-96', host.solidBg)} />
         <EventHero
           hostId={event.hostId}
-          hostLabel={details.hostLabel ?? host.name}
+          hostLabel={host.name}
           kind={event.kind}
           title={event.title}
-          organizer={details.organizer}
+          organizer={coHosts ? `${host.name} with ${coHosts}` : undefined}
           topInset={Math.max(MIN_TOP_INSET, insets.top)}
         />
         <View className="gap-4.5 p-gutter">
@@ -77,31 +86,26 @@ export default function EventDetailsScreen() {
             <InfoTile
               icon={Calendar}
               title={`${weekday} ${dayOfMonth} ${month}`}
-              detail={event.time.replace('–', ' – ')}
+              detail={`${event.time.replace('–', ' – ')}${endNote}`}
             />
-            <InfoTile icon={MapPin} title={event.location} detail={details.locationHint} />
+            <InfoTile icon={MapPin} title={event.location} />
           </View>
-          {details.scoreNote ? <ScoreNote {...details.scoreNote} /> : null}
-          {details.about ? (
+          {event.description ? (
             <Section title="About">
-              <AppText className="text-ink-secondary">{details.about}</AppText>
+              <AppText className="text-ink-secondary">{event.description}</AppText>
             </Section>
           ) : null}
-          {details.outcomes ? (
-            <Section title="You will">
-              <CheckList items={details.outcomes} />
-              {details.bring ? (
-                <AppText variant="label" className="mt-0.5 text-warning">
-                  {details.bring}
-                </AppText>
-              ) : null}
+          {event.whatToBring ? (
+            <Section title="What to bring">
+              <AppText className="text-ink-secondary">{event.whatToBring}</AppText>
             </Section>
           ) : null}
-          {details.trainers ? (
+          {event.trainers ? (
             <Section title="Trainers">
-              <TrainerList trainers={details.trainers} hostId={event.hostId} />
+              <AppText className="text-ink-secondary">{event.trainers}</AppText>
             </Section>
           ) : null}
+          <FailureBanner message={failure} />
         </View>
       </ScrollView>
       <View
@@ -116,18 +120,45 @@ export default function EventDetailsScreen() {
           <AppText variant="cardTitle" className="font-bold">
             {registration.headline}
           </AppText>
-          {registration.caption ? (
-            <AppText variant="small">{registration.caption}</AppText>
-          ) : null}
+          <AppText variant="small">{registration.caption}</AppText>
         </View>
-        {/* Opens registration (screen 06) once it exists. */}
         <AppButton
           label={registration.actionLabel}
+          variant={registration.action === 'cancel' ? 'destructive' : 'primary'}
           size="md"
           className="px-6.5"
-          isDisabled={event.isRegistered}
+          isDisabled={isBusy || registration.action === null}
+          onPress={() =>
+            registration.action === 'cancel'
+              ? setIsConfirmingCancel(true)
+              : sheetRef.current?.present()
+          }
         />
       </View>
+      <RegisterSheet
+        ref={sheetRef}
+        event={event}
+        isBusy={isBusy}
+        failure={failure}
+        onConfirm={async () => {
+          if (await run(() => registerForEvent(event.id))) {
+            sheetRef.current?.dismiss();
+            reload();
+          }
+        }}
+      />
+      <ConfirmDialog
+        isOpen={isConfirmingCancel}
+        title="Cancel your registration?"
+        message="Your seat goes to the next person. Registering again puts you at the back of the line."
+        confirmLabel="Cancel registration"
+        dismissLabel="Keep my seat"
+        onCancel={() => setIsConfirmingCancel(false)}
+        onConfirm={async () => {
+          setIsConfirmingCancel(false);
+          if (await run(() => cancelRegistration(event.id))) reload();
+        }}
+      />
     </View>
   );
 }

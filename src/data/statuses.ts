@@ -21,5 +21,7 @@ export const STATUSES: Record<Status, StatusStyle> = {
   draft: { label: 'Draft', ...NEUTRAL },
   notSelected: { label: 'Not selected', ...NEUTRAL },
   declined: { label: 'Declined', ...NEUTRAL },
+  cancelled: { label: 'Cancelled', ...NEUTRAL },
+  waitlisted: { label: 'Waitlist', ...PENDING },
   live: { label: 'Live', bg: 'bg-transparent', text: 'text-danger', dot: 'bg-badge' },
 };

@@ -9,6 +9,7 @@ export function toMemberProfile(row: ProfileRow): MemberProfile {
 
   return {
     name: `${firstName} ${lastName}`,
+    firstName,
     initials: `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase(),
     detail: [row.study_field.toUpperCase(), year?.label].filter(Boolean).join(' · '),
     following: row.interest_ids,

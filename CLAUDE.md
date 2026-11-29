@@ -14,7 +14,7 @@ Mobile app for iOS and Android.
 - Icons: Lucide (`lucide-react-native`)
 - Package manager: **npm** (`package-lock.json`). Use `npx`, and `npx expo install <pkg>` to add packages.
 - iOS and Android only. HeroUI Native is not supported on web, so don't build or test for web.
-- Backend: **Supabase** (project ref `kobvegnbxaoqaforaadx`; MCP server `supabase` in `.mcp.json`). The client is `src/lib/supabase.ts` (keys in `.env.local`, see `.env.example`); schema changes live in `supabase/migrations/`. Connected so far: sign up, sign in, sign out and reading the signed-in profile. `src/app/_layout.tsx` guards routes by session: declare every new route there. Don't connect more or change the schema until asked.
+- Backend: **Supabase** (project ref `kobvegnbxaoqaforaadx`; MCP server `supabase` in `.mcp.json`). The client is `src/lib/supabase.ts` (keys in `.env.local`, see `.env.example`); schema changes live in `supabase/migrations/`. Connected so far: sign up, sign in, sign out and reading the signed-in profile admin roles, events, registrations and open calls. Access rule tests are in `supabase/tests/`. Data access lives in `src/lib/*-api.ts` and screens load it with `useAsyncData`. `src/app/_layout.tsx` guards routes by session and admin role: declare every new route there. Don't connect more or change the schema until asked.
 - Agent skills: `react-native-best-practices` and `react-navigation` in `.agents/skills/` (linked from `.claude/skills/`, pinned in `skills-lock.json`).
 
 ## Commands
@@ -54,7 +54,7 @@ Create a folder when its first file is needed.
 - Tokens live in `src/global.css`: `text-title-m`, `font-display`, `rounded-card`, `px-gutter`, `h-touch`, `bg-navy-900`, `text-cs`. Add a custom name there and in `src/theme/register-class-names.ts` (loaded first by `index.js`).
 - Screen content comes from the design canvas (one `project/<Screen>.dc.html` per screen; ask the maintainer for the link). `DESIGN.md` lists screens but not their content.
 - Light only. Both Uniwind theme variants hold the same values.
-- Check `src/components/` first: `Screen`, `ScreenHeader`, `AppText`, `AppButton`, `IconButton`, `FormField`, `FormSection`, `FilterChip`, `SegmentedControl`, `SubunitTag`, `StatusPill`, `EventCard`, `DateBlock`, `InfoBanner`, `ProgressBar`. Admin: `AdminTabScreen`, `AdminHeader`, `AdminFormScreen`, `ChoiceTags`, `SelectField`, `LockedField`, `UploadZone`, `MemberPicker`, `PermissionList`, `TeamGroup`, `PointsRulePicker`, `StatTile`, `TaskCard`, `SectionHeading`. Member: `SearchBar`, `SubunitFilter`, `UnderlineTabs`, `FeaturedEventCard`, `OpenCallCard`, `AchievementCard`, `NotificationButton`, `EventHero`, `InfoTile`, `ScoreNote`, `CheckList`, `TrainerList`, `ProfileHeader`, `ProfileHeaderSkeleton`, `BadgeGrid`, `FollowingChips`, `ProfileMenu`, `ScoreCard`, `CompactStat`, `SubunitPointsCard`, `ActivityHistory`. Sign in / sign up: `OnboardingScreen`, `LabelledDivider`, `SubunitToggleGroup`, `ConsentCheckbox`, `DateField`. Shared nav: `BottomTabs`.
+- Check `src/components/` first: `Screen`, `ScreenHeader`, `AppText`, `AppButton`, `IconButton`, `FormField`, `FormSection`, `FilterChip`, `SegmentedControl`, `SubunitTag`, `StatusPill`, `EventCard`, `DateBlock`, `InfoBanner`, `ProgressBar`. Admin: `AdminTabScreen`, `AdminHeader`, `AdminFormScreen`, `ChoiceTags`, `SelectField`, `LockedField`, `UploadZone`, `MemberPicker`, `TeamGroup`, `ConfirmDialog`, `AdminManagedLists`, `AdminEventList`, `AdminCallList`, `ApplicantCard`, `PointsRulePicker`, `StatTile`, `TaskCard`, `SectionHeading`. Member: `SearchBar`, `SubunitFilter`, `UnderlineTabs`, `FeaturedEventCard`, `OpenCallCard`, `AchievementCard`, `NotificationButton`, `EventHero`, `InfoTile`, `ScoreNote`, `CheckList`, `RegisterSheet`, `PositionPicker`, `DataState`, `FailureBanner`, `ProfileHeader`, `ProfileHeaderSkeleton`, `BadgeGrid`, `FollowingChips`, `ProfileMenu`, `ScoreCard`, `CompactStat`, `SubunitPointsCard`, `ActivityHistory`. Sign in / sign up: `OnboardingScreen`, `LabelledDivider`, `SubunitToggleGroup`, `ConsentCheckbox`, `DateField`. Shared nav: `BottomTabs`.
 
 ## UI rules
 
@@ -97,7 +97,7 @@ Create a folder when its first file is needed.
 
 Email confirmation is skipped during development: **Confirm email** is turned off in Supabase (Authentication > Sign In / Providers > Email), so sign-up opens the app directly. Before any App Store or Play review submission:
 
-- [ ] Turn **Confirm email** back on. Without it, anyone can register an `@insat.ucar.tn` address they don't own.
+- [ ] Turn **Confirm email** back on. Without it, anyone can register an `@insat.ucar.tn` address they don't own, and could be given admin access in its owner's place.
 - [ ] Set up custom SMTP. Supabase's built-in email service only sends to members of the Supabase organisation.
 - [ ] Set the Auth Site URL / redirect so the confirmation link lands somewhere that works.
 - [ ] Test a sign-up end to end, including the "Check your email" screen (`src/app/sign-up.tsx`).

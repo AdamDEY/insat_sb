@@ -1,24 +1,158 @@
+import { parseDate, toIsoDate } from '@/lib/date';
 import { getSeatsInfo } from '@/lib/seats';
-import type { EventDetails, EventSummary } from '@/types/event';
+import type { AdminEventRow } from '@/types/admin';
+import type { EventItem, EventRow, Registration } from '@/types/event';
+import type { EventDraft, EventErrors } from '@/types/event-form';
+import type { FeaturedEvent } from '@/types/feed';
 
-/** The two lines and the button of the registration bar. */
-export function getRegistrationInfo(event: EventSummary, details: EventDetails = {}) {
-  const seats = getSeatsInfo(event.seatsLeft).label;
-  const registered =
-    details.seats === undefined
-      ? undefined
-      : `${details.seats - event.seatsLeft} of ${details.seats} registered`;
-  const caption = [registered, details.closes && `closes ${details.closes}`]
-    .filter(Boolean)
-    .join(' · ');
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+const MAX_SEATS = 5000;
+
+/** Turns a database row, plus the member's own registration, into what screens show. */
+export function toEventItem(row: EventRow, registration?: Registration): EventItem {
+  return {
+    id: row.id,
+    hostId: row.host_id,
+    coHostIds: row.co_host_ids,
+    kind: row.kind,
+    status: row.status,
+    title: row.title,
+    description: row.description,
+    location: row.location,
+    startsAt: row.event_date,
+    endsOn: row.end_date,
+    // The database adds seconds.
+    time: `${row.starts_at.slice(0, 5)}–${row.ends_at.slice(0, 5)}`,
+    seats: row.seats,
+    seatsLeft: Math.max(0, row.seats - row.confirmed_count),
+    confirmedCount: row.confirmed_count,
+    waitlistCount: row.waitlist_count,
+    registrationCloses: row.registration_closes,
+    hasWaitlist: row.has_waitlist,
+    whatToBring: row.what_to_bring,
+    trainers: row.trainers,
+    registration,
+    isRegistered: registration?.status === 'confirmed',
+    isWaitlisted: registration?.status === 'waitlisted',
+  };
+}
+
+/** Published and not over yet. */
+export function isUpcoming(event: EventItem, today = toIsoDate(new Date())) {
+  return event.status === 'published' && event.endsOn >= today;
+}
+
+/** What the featured card at the top of Home shows. */
+export function toFeaturedEvent(event: EventItem): FeaturedEvent {
+  const end = event.endsOn === event.startsAt ? '' : ` – ${formatShortDate(event.endsOn)}`;
 
   return {
-    headline: [details.price, seats].filter(Boolean).join(' · '),
-    caption,
-    actionLabel: event.isRegistered
-      ? 'Registered'
-      : event.seatsLeft <= 0
-        ? 'Join waitlist'
-        : 'Register',
+    hostId: event.hostId,
+    kind: event.kind,
+    kindLabel: 'Hackathon',
+    title: event.title,
+    meta: `${formatShortDate(event.startsAt)}${end} · ${event.location}`,
+    spotsTaken: event.confirmedCount,
+    spots: event.seats,
+    closes: `Closes ${formatShortDate(event.registrationCloses)}`,
   };
+}
+
+/** One line of the admin's event list. */
+export function toAdminEventRow(event: EventItem, today = toIsoDate(new Date())): AdminEventRow {
+  const registered = `${event.confirmedCount} / ${event.seats} registered`;
+  const waitlist = event.waitlistCount > 0 ? ` · ${event.waitlistCount} on waitlist` : '';
+
+  return {
+    id: event.id,
+    date: event.startsAt,
+    title: event.title,
+    detail:
+      event.status === 'draft' ? 'Not visible to members yet' : `${registered}${waitlist}`,
+    status:
+      event.status === 'published' && event.endsOn < today ? 'closed' : event.status,
+  };
+}
+
+/** E.g. "5 Dec". */
+export function formatShortDate(isoDate: string) {
+  const date = parseDate(isoDate);
+
+  return `${date.getDate()} ${date.toLocaleDateString('en-US', { month: 'short' })}`;
+}
+
+/** The two lines of the registration bar, and what its button does. */
+export function getRegistrationInfo(event: EventItem, now = new Date()) {
+  const today = toIsoDate(now);
+  const isOpen = event.status === 'published' && today <= event.registrationCloses;
+  const hasStarted = now >= getStart(event);
+  const caption = `${event.confirmedCount} of ${event.seats} registered · closes ${formatShortDate(event.registrationCloses)}`;
+  const headline = getSeatsInfo(event.seatsLeft, event.hasWaitlist).label;
+
+  if (event.status === 'cancelled') {
+    return { headline: 'Event cancelled', caption, actionLabel: 'Cancelled', action: null };
+  }
+
+  if (event.registration) {
+    return {
+      headline: event.isWaitlisted ? 'You’re on the waitlist' : 'You’re registered',
+      caption: `Ticket ${event.registration.ticketCode}`,
+      actionLabel: hasStarted ? 'Registered' : 'Cancel',
+      action: hasStarted ? null : ('cancel' as const),
+    };
+  }
+
+  if (!isOpen) {
+    return { headline: 'Registration closed', caption, actionLabel: 'Closed', action: null };
+  }
+
+  const isFull = event.seatsLeft <= 0;
+
+  if (isFull && !event.hasWaitlist) {
+    return { headline, caption, actionLabel: 'Full', action: null };
+  }
+
+  return {
+    headline,
+    caption,
+    actionLabel: isFull ? 'Join waitlist' : 'Register',
+    action: 'register' as const,
+  };
+}
+
+function getStart(event: EventItem) {
+  const start = parseDate(event.startsAt);
+  const [hours, minutes] = event.time.slice(0, 5).split(':').map(Number);
+  start.setHours(hours, minutes);
+
+  return start;
+}
+
+/** The message to show under each field that isn't ready to save. */
+export function getEventErrors(draft: EventDraft, today = toIsoDate(new Date())): EventErrors {
+  const errors: EventErrors = {};
+  const seats = Number(draft.seats);
+  const endDate = draft.endDate ?? draft.date;
+
+  if (!draft.title.trim()) errors.title = 'Enter a title';
+  if (!draft.location.trim()) errors.location = 'Enter a location';
+  if (!draft.date) errors.date = 'Choose a date';
+  else if (draft.date < today) errors.date = 'Choose today or later';
+  if (draft.date && endDate && endDate < draft.date) {
+    errors.endDate = 'The end can’t be before the start';
+  }
+  if (!TIME_PATTERN.test(draft.startsAt)) errors.startsAt = 'Use HH:MM';
+  if (!TIME_PATTERN.test(draft.endsAt)) errors.endsAt = 'Use HH:MM';
+  else if (endDate === draft.date && draft.endsAt <= draft.startsAt) {
+    errors.endsAt = 'End after the start';
+  }
+  if (!Number.isInteger(seats) || seats < 1 || seats > MAX_SEATS) {
+    errors.seats = `1 to ${MAX_SEATS}`;
+  }
+  if (!draft.closes) errors.closes = 'Choose the last day to register';
+  else if (draft.date && draft.closes > draft.date) {
+    errors.closes = 'Close on or before the event date';
+  }
+
+  return errors;
 }

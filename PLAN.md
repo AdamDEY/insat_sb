@@ -2,7 +2,10 @@
 
 Work on one step at a time, in order. New ideas go in [Later](#later).
 
-**Current step: 2. Roles and admin access**
+**Current step: test steps 2, 3, 4 and 8 with a second account, then ship them**
+
+- The events and open calls migration was applied by hand in the SQL editor, so Supabase's migration history doesn't list it yet.
+- Neither file in `supabase/tests/` has been run.
 
 ## Status on 2026-11-29
 
@@ -49,27 +52,34 @@ Steps 1–6 make a usable first version. Steps 7–9 can wait if there is a dead
 - [x] Decide: who is the first admin, and who can grant admin rights
   - The first admin is the student branch's Vice Chair Technical Activities
   - They then grant admin access to each subunit's Vice Chair Technical Activities
-- [ ] Store roles per subunit, enforced by row level security
-- [ ] Guard the admin routes and remove the temporary "Open admin side" button
-- [ ] Connect Team and admin access
+  - Assumed, to confirm: one admin per subunit, one role per person, only the branch admin gives or removes access, and a subunit admin manages only their subunit
+- [x] Store roles per subunit, enforced by row level security
+- [ ] Run `supabase/tests/admin_roles.sql` (not run yet)
+- [ ] Try giving and removing access with a second account
+- [x] Make one account the first admin
+- [x] Guard the admin routes; "Open admin side" now shows only to admins
+- [x] Connect Team and admin access (the branch admin sees the admin list)
 
 **Done when:** a normal member can't open or change anything in admin.
 
 ### [ ] 3. Events (04, 05, 15, admin Events tab)
 
-- [ ] Events table and access rules
-- [ ] Admins create events
-- [ ] Home and event details read real events
-- [ ] Build the admin Events tab
+- [x] Migration written: events and access rules
+- [x] Apply the migration
+- [ ] Record it in the migration history
+- [ ] Run `supabase/tests/events_and_open_calls.sql`
+- [x] Admins publish events (tried); drafts, cancelling and deleting are untried
+- [x] Home and event details read real events
+- [x] Admin dashboard shows real events; the Events tab is untried
+- [ ] Not built: editing an event, cover image, audience limits
 
 **Done when:** an event you create appears on another account's Home.
 
 ### [ ] 4. Registration and tickets (06, 07, Tickets tab)
 
-- [ ] Registration with seat limit and waitlist
-- [ ] Register sheet
-- [ ] Ticket with QR code and barcode
-- [ ] Build the Tickets tab
+- [x] Registration and cancellation (tried); seat limit and waitlist are untried
+- [x] Register sheet and Tickets tab with ticket codes
+- [ ] Ticket with QR code and barcode (with scanning)
 
 **Done when:** a member registers and gets a ticket.
 
@@ -101,9 +111,9 @@ Rules are in `DESIGN.md`, section 10.
 
 ### [ ] 8. Open calls (21–25)
 
-- [ ] Admins publish a call
-- [ ] Members apply and follow their applications
-- [ ] Admins review applicants
+- [x] Admins publish a call with positions (tried); closing is untried
+- [x] Members apply to several positions (tried); withdrawing is untried
+- [x] Admins accept or decline (tried); shortlisting and the seat limit are untried
 
 **Done when:** one application goes from submitted to accepted.
 
@@ -124,7 +134,7 @@ Rules are in `DESIGN.md`, section 10.
 
 ## Needed from you
 
-- Step 2: which account belongs to the first admin.
+- Step 2: try giving and removing access, and confirm the assumed rules.
 - Any new screen: the design canvas link.
 - Step 5: a physical phone.
 

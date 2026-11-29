@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -10,12 +10,19 @@ import { ProfileHeaderSkeleton } from '@/components/profile-header-skeleton';
 import { ProfileMenu } from '@/components/profile-menu';
 import { Screen } from '@/components/screen';
 import { SectionHeading } from '@/components/section-heading';
+import { useAdminRole } from '@/hooks/useAdminRole';
+import { useAsyncData } from '@/hooks/useAsyncData';
 import { useProfile } from '@/hooks/useProfile';
+import { fetchMyApplications } from '@/lib/calls-api';
 import { supabase } from '@/lib/supabase';
 
-/** Screen 11 of the design. Badges, certificates and applications return once they have data. */
+/** Screen 11 of the design. Badges and certificates return once they have data. */
 export default function ProfileScreen() {
   const profileState = useProfile();
+  const { subunitId: adminSubunitId, refresh: refreshAdminRole } = useAdminRole();
+  // Picks up access given or removed since the app opened.
+  useFocusEffect(refreshAdminRole);
+  const { data: applications } = useAsyncData(fetchMyApplications);
   // Not saved yet: there's no ranking to hide a name from.
   const [showsName, setShowsName] = useState(true);
 
@@ -47,12 +54,17 @@ export default function ProfileScreen() {
         </View>
       ) : null}
       <ProfileMenu
+        applicationsUnderReview={
+          applications?.filter((item) => item.status === 'under_review').length ?? 0
+        }
+        onApplicationsPress={() => router.push('/applications')}
         showsNameInRankings={showsName}
         onShowsNameInRankingsChange={setShowsName}
         onSignOut={signOut}
       />
-      {/* Temporary way into the admin side until there are roles and sign-in. */}
-      <AppButton label="Open admin side" variant="outline" onPress={() => router.push('/admin')} />
+      {adminSubunitId ? (
+        <AppButton label="Open admin side" variant="outline" onPress={() => router.push('/admin')} />
+      ) : null}
     </Screen>
   );
 }

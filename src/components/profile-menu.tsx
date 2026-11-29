@@ -11,6 +11,7 @@ const ROW = 'min-h-13 gap-3 px-3.5 py-2';
 type ProfileMenuProps = {
   /** Leave out to hide "My applications". */
   applicationsUnderReview?: number;
+  onApplicationsPress?: () => void;
   /** Leave out to hide "My certificates". */
   certificatesAvailable?: number;
   showsNameInRankings: boolean;
@@ -21,6 +22,7 @@ type ProfileMenuProps = {
 /** Account links and settings. Rows get a destination when their screens exist. */
 export function ProfileMenu({
   applicationsUnderReview,
+  onApplicationsPress,
   certificatesAvailable,
   showsNameInRankings,
   onShowsNameInRankingsChange,
@@ -32,6 +34,7 @@ export function ProfileMenu({
         <>
           <MenuRow
             label="My applications"
+            onPress={onApplicationsPress}
             suffix={
               applicationsUnderReview > 0 ? (
                 <View className="rounded-full bg-warning-bg px-2 py-0.5">
@@ -83,13 +86,14 @@ type MenuRowProps = {
   label: string;
   /** Replaces the chevron. */
   suffix?: ReactNode;
+  onPress?: () => void;
 };
 
-function MenuRow({ label, suffix }: MenuRowProps) {
+function MenuRow({ label, suffix, onPress }: MenuRowProps) {
   const chevron = useCSSVariable('--color-icon-muted') as string;
 
   return (
-    <ListGroup.Item accessibilityRole="button" className={ROW}>
+    <ListGroup.Item accessibilityRole="button" className={ROW} onPress={onPress}>
       <ListGroup.ItemContent>
         <AppText className="font-medium text-ink">{label}</AppText>
       </ListGroup.ItemContent>

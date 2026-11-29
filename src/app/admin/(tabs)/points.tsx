@@ -8,20 +8,22 @@ import { AuditList } from '@/components/audit-list';
 import { BulletCard } from '@/components/bullet-card';
 import { GroupLabel } from '@/components/group-label';
 import { RuleList } from '@/components/rule-list';
-import { ADMIN_PROFILE } from '@/data/admin-dashboard';
 import { AUDIT_LOG, SAFEGUARDS } from '@/data/points-log';
 import { POINTS_RULES, POINTS_SOURCE_LABELS } from '@/data/points-rules';
+import { useAdminHost } from '@/hooks/useAdminHost';
 import type { PointsSource } from '@/types/points';
 
 const SOURCES: readonly PointsSource[] = ['attendance', 'contribution', 'position'];
 
 /** Screen 17 of the design. */
 export default function AdminPointsScreen() {
+  const { hostId, hostLabel } = useAdminHost();
+
   return (
     <AdminTabScreen
       header={{
-        hostId: ADMIN_PROFILE.hostId,
-        hostLabel: ADMIN_PROFILE.hostLabel,
+        hostId,
+        hostLabel,
         title: 'Points rules',
         titleVariant: 'titleS',
         subtitle: 'One rulebook for all subunits · edited only by the SB board',

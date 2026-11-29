@@ -15,20 +15,53 @@ export type EventSummary = {
   startsAt: string;
   seatsLeft: number;
   isRegistered?: boolean;
+  isWaitlisted?: boolean;
+  hasWaitlist?: boolean;
 };
 
-/** Extra content for the details screen. Sections without data are left out. */
-export type EventDetails = {
-  hostLabel?: string;
-  organizer?: string;
-  locationHint?: string;
-  scoreNote?: { title: string; body: string };
-  about?: string;
-  outcomes?: readonly string[];
-  bring?: string;
-  trainers?: readonly { id: string; initials: string; name: string; role: string }[];
-  /** Registration figures, e.g. price "Free" and closing date "4 Dec". */
-  price?: string;
-  seats?: number;
-  closes?: string;
+export type EventStatus = 'draft' | 'published' | 'cancelled';
+
+export type RegistrationStatus = 'confirmed' | 'waitlisted';
+
+export type Registration = { status: RegistrationStatus; ticketCode: string };
+
+/** Everything the app knows about one event. */
+export type EventItem = EventSummary & {
+  status: EventStatus;
+  coHostIds: readonly SubunitId[];
+  description: string;
+  /** ISO 8601. The same as `startsAt` unless the event runs over several days. */
+  endsOn: string;
+  seats: number;
+  confirmedCount: number;
+  waitlistCount: number;
+  /** ISO 8601, the last day to register. */
+  registrationCloses: string;
+  hasWaitlist: boolean;
+  whatToBring: string;
+  trainers: string;
+  registration?: Registration;
+};
+
+/** A row of `public.events`. */
+export type EventRow = {
+  id: string;
+  host_id: SubunitId;
+  co_host_ids: SubunitId[];
+  kind: EventKind;
+  status: EventStatus;
+  title: string;
+  description: string;
+  location: string;
+  event_date: string;
+  end_date: string;
+  starts_at: string;
+  ends_at: string;
+  seats: number;
+  registration_closes: string;
+  has_waitlist: boolean;
+  what_to_bring: string;
+  trainers: string;
+  confirmed_count: number;
+  waitlist_count: number;
 };
