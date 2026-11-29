@@ -1,17 +1,21 @@
 import { Avatar, Chip, cn, ListGroup, Separator } from 'heroui-native';
+import { Trash2 } from 'lucide-react-native';
 import { Fragment } from 'react';
 import { View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { IconButton } from '@/components/icon-button';
 import { SUBUNITS } from '@/data/subunits';
-import type { TeamGroupData } from '@/types/team';
+import type { TeamAdmin, TeamGroupData } from '@/types/team';
 
 type TeamGroupProps = {
   group: TeamGroupData;
+  /** Leave out when these admins can't be removed: their position shows instead. */
+  onRemove?: (admin: TeamAdmin) => void;
 };
 
 /** One subunit's admins under its name and colour. */
-export function TeamGroup({ group }: TeamGroupProps) {
+export function TeamGroup({ group, onRemove }: TeamGroupProps) {
   const subunit = SUBUNITS[group.hostId];
 
   return (
@@ -26,7 +30,7 @@ export function TeamGroup({ group }: TeamGroupProps) {
         {group.admins.map((admin, index) => (
           <Fragment key={admin.id}>
             {index > 0 ? <Separator /> : null}
-            <ListGroup.Item disabled className="gap-2.5 px-3.5 py-2.5">
+            <ListGroup.Item disabled={!onRemove} className="gap-2.5 px-3.5 py-2.5">
               <ListGroup.ItemPrefix>
                 <Avatar size="sm" alt={admin.name} className={cn('size-8.5', subunit.tintBg)}>
                   <Avatar.Fallback>
@@ -43,11 +47,19 @@ export function TeamGroup({ group }: TeamGroupProps) {
                 </AppText>
               </ListGroup.ItemContent>
               <ListGroup.ItemSuffix>
-                <Chip size="sm" pointerEvents="none" className="bg-fill-subtle px-2 py-1">
-                  <Chip.Label className="font-ui text-nav font-bold text-ink-secondary">
-                    {admin.position}
-                  </Chip.Label>
-                </Chip>
+                {onRemove ? (
+                  <IconButton
+                    icon={Trash2}
+                    accessibilityLabel={`Remove ${admin.name}'s admin access`}
+                    onPress={() => onRemove(admin)}
+                  />
+                ) : (
+                  <Chip size="sm" pointerEvents="none" className="bg-fill-subtle px-2 py-1">
+                    <Chip.Label className="font-ui text-nav font-bold text-ink-secondary">
+                      {admin.position}
+                    </Chip.Label>
+                  </Chip>
+                )}
               </ListGroup.ItemSuffix>
             </ListGroup.Item>
           </Fragment>

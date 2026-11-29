@@ -1,69 +1,89 @@
 import { router } from 'expo-router';
 import { ControlField, Label } from 'heroui-native';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AdminFormScreen } from '@/components/admin-form-screen';
 import { AppButton } from '@/components/app-button';
 import { ChoiceTags } from '@/components/choice-tags';
+import { DateField } from '@/components/date-field';
+import { FailureBanner } from '@/components/failure-banner';
 import { FormField } from '@/components/form-field';
 import { FormSection } from '@/components/form-section';
 import { LockedField } from '@/components/locked-field';
 import { PointsSummary } from '@/components/points-summary';
-import { SelectField } from '@/components/select-field';
-import { UploadZone } from '@/components/upload-zone';
-import { ADMIN_PROFILE } from '@/data/admin-dashboard';
 import {
   ATTENDANCE_REQUIREMENTS,
-  AUDIENCE_OPTIONS,
+  EMPTY_EVENT,
   EVENT_KINDS,
   getAttendancePoints,
-  NOTIFY_OPTIONS,
-  SAMPLE_DRAFT,
 } from '@/data/event-form';
 import { SUBUNITS } from '@/data/subunits';
+import { useAction } from '@/hooks/useAction';
+import { useAdminHost } from '@/hooks/useAdminHost';
 import { useEventDraft } from '@/hooks/useEventDraft';
+import { getEventErrors } from '@/lib/events';
+import { createEvent } from '@/lib/events-api';
 import { getPointsInfo } from '@/lib/points';
+import type { EventStatus } from '@/types/event';
 
-const CO_HOST_OPTIONS = Object.values(SUBUNITS)
-  .filter((subunit) => subunit.id !== ADMIN_PROFILE.hostId)
-  .map((subunit) => ({ value: subunit.id, label: subunit.name }));
-
-/** Screen 15 of the design. Nothing is saved until there is a backend. */
+/** Screen 15 of the design. The cover image and notifications aren't built yet. */
 export default function CreateEventScreen() {
-  const { draft, setField } = useEventDraft(SAMPLE_DRAFT);
+  const { hostId, hostLabel } = useAdminHost();
+  const { draft, setField } = useEventDraft(EMPTY_EVENT);
+  const { run, isBusy, failure } = useAction();
+  const [showsErrors, setShowsErrors] = useState(false);
+  const errors = showsErrors ? getEventErrors(draft) : {};
   const kindLabel = EVENT_KINDS.find((kind) => kind.value === draft.kind)?.label ?? '';
+  const coHostOptions = Object.values(SUBUNITS)
+    .filter((subunit) => subunit.id !== hostId)
+    .map((subunit) => ({ value: subunit.id, label: subunit.name }));
+
+  const save = async (status: EventStatus) => {
+    setShowsErrors(true);
+    if (Object.keys(getEventErrors(draft)).length > 0) return;
+    if (await run(() => createEvent(draft, hostId, status))) {
+      if (router.canGoBack()) router.back();
+      else router.replace('/admin');
+    }
+  };
 
   return (
     <AdminFormScreen
       title="New event"
-      subtitle={`Admin · ${ADMIN_PROFILE.hostLabel}`}
+      subtitle={`Admin · ${hostLabel}`}
       footer={
         <>
-          <AppButton label="Save draft" variant="outline" size="md" className="flex-1 px-2" />
           <AppButton
-            label="Publish & notify"
+            label="Save draft"
+            variant="outline"
+            size="md"
+            className="flex-1 px-2"
+            isDisabled={isBusy}
+            onPress={() => save('draft')}
+          />
+          <AppButton
+            label={isBusy ? 'Saving…' : 'Publish'}
             size="md"
             className="flex-2"
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/admin'))}
+            isDisabled={isBusy}
+            onPress={() => save('published')}
           />
         </>
       }>
       <FormSection title="Basics">
-        <LockedField
-          label="Host"
-          value={ADMIN_PROFILE.hostLabel}
-          helper="Set by your role. SB board admins can host for the whole branch."
-        />
+        <LockedField label="Host" value={hostLabel} helper="Set by your role." />
         <ChoiceTags
           label="Co-hosts"
           selectionMode="multiple"
-          options={CO_HOST_OPTIONS}
+          options={coHostOptions}
           selected={draft.coHostIds}
           onChange={(ids) => setField('coHostIds', ids)}
         />
         <FormField
           label="Title"
           value={draft.title}
+          error={errors.title}
           onChangeText={(text) => setField('title', text)}
         />
         <ChoiceTags
@@ -79,59 +99,67 @@ export default function CreateEventScreen() {
           value={draft.description}
           onChangeText={(text) => setField('description', text)}
         />
-        <UploadZone label="Cover image" actionLabel="Upload a poster or photo" />
       </FormSection>
 
       <FormSection title="When & where">
-        <FormField
+        <DateField
           label="Date"
           value={draft.date}
-          onChangeText={(text) => setField('date', text)}
+          initialDate={new Date()}
+          error={errors.date}
+          onChange={(date) => setField('date', date)}
         />
+        {draft.kind === 'hackathon' ? (
+          <DateField
+            label="End date (if it runs overnight)"
+            value={draft.endDate}
+            initialDate={new Date()}
+            error={errors.endDate}
+            onChange={(date) => setField('endDate', date)}
+          />
+        ) : null}
         <View className="flex-row gap-2.5">
           <FormField
             label="Starts"
+            placeholder="09:00"
             containerClassName="flex-1"
             keyboardType="numbers-and-punctuation"
             value={draft.startsAt}
+            error={errors.startsAt}
             onChangeText={(text) => setField('startsAt', text)}
           />
           <FormField
             label="Ends"
+            placeholder="12:00"
             containerClassName="flex-1"
             keyboardType="numbers-and-punctuation"
             value={draft.endsAt}
+            error={errors.endsAt}
             onChangeText={(text) => setField('endsAt', text)}
           />
         </View>
         <FormField
           label="Location"
           value={draft.location}
+          error={errors.location}
           onChangeText={(text) => setField('location', text)}
         />
       </FormSection>
 
       <FormSection title="Registration">
-        <View className="flex-row gap-2.5">
-          <FormField
-            label="Seats"
-            containerClassName="flex-1"
-            keyboardType="number-pad"
-            value={draft.seats}
-            onChangeText={(text) => setField('seats', text)}
-          />
-          <FormField
-            label="Closes"
-            containerClassName="flex-1"
-            value={draft.closes}
-            onChangeText={(text) => setField('closes', text)}
-          />
-        </View>
-        <SelectField
-          label="Open to"
-          options={AUDIENCE_OPTIONS}
-          value={draft.audience}
-          onChange={(option) => setField('audience', option)}
+        <FormField
+          label="Seats"
+          keyboardType="number-pad"
+          value={draft.seats}
+          error={errors.seats}
+          onChangeText={(text) => setField('seats', text)}
+        />
+        <DateField
+          label="Closes"
+          value={draft.closes}
+          initialDate={new Date()}
+          error={errors.closes}
+          onChange={(date) => setField('closes', date)}
         />
         <FormField
           label="What to bring"
@@ -140,7 +168,7 @@ export default function CreateEventScreen() {
         />
         <FormField
           label="Trainers"
-          placeholder="Search members or add a guest"
+          placeholder="Names, separated by commas"
           value={draft.trainers}
           onChangeText={(text) => setField('trainers', text)}
         />
@@ -168,13 +196,7 @@ export default function CreateEventScreen() {
         ]}
         note="Points come from the official rules set by the SB board, so every event of the same type is worth the same."
       />
-
-      <SelectField
-        label="Notify"
-        options={NOTIFY_OPTIONS}
-        value={draft.notify}
-        onChange={(option) => setField('notify', option)}
-      />
+      <FailureBanner message={failure} />
     </AdminFormScreen>
   );
 }

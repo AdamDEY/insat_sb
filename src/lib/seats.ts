@@ -1,9 +1,9 @@
 const LOW_SEATS_LIMIT = 10;
 
 /** Seats line copy and colour, as set by the design. */
-export function getSeatsInfo(seatsLeft: number) {
+export function getSeatsInfo(seatsLeft: number, hasWaitlist = true) {
   if (seatsLeft <= 0) {
-    return { label: 'Full · join waitlist', className: 'text-danger' };
+    return { label: hasWaitlist ? 'Full · join waitlist' : 'Full', className: 'text-danger' };
   }
 
   const noun = seatsLeft === 1 ? 'seat' : 'seats';

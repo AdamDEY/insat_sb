@@ -2,71 +2,68 @@ import { router } from 'expo-router';
 import { Award, Plus, ScanLine, UserPlus } from 'lucide-react-native';
 import { View } from 'react-native';
 
-import { AdminEventList } from '@/components/admin-event-list';
+import { AdminManagedLists } from '@/components/admin-managed-lists';
 import { AdminTabScreen } from '@/components/admin-tab-screen';
-import { PointsList } from '@/components/points-list';
+import { DataState } from '@/components/data-state';
 import { QuickAction } from '@/components/quick-action';
-import { SectionHeading } from '@/components/section-heading';
 import { StatTile } from '@/components/stat-tile';
-import { TaskCard } from '@/components/task-card';
-import {
-  ADMIN_EVENTS,
-  ADMIN_PROFILE,
-  ADMIN_STATS,
-  APPLICATIONS_TASK,
-  LATEST_POINTS,
-  POINTS_TASK,
-} from '@/data/admin-dashboard';
+import { ADMIN_POSITION_LONG } from '@/data/team';
+import { useAdminHost } from '@/hooks/useAdminHost';
+import { useManagedItems } from '@/hooks/useManagedItems';
+import { useProfile } from '@/hooks/useProfile';
+import { isCallOpen } from '@/lib/calls';
+import { isUpcoming } from '@/lib/events';
 
-/** Screen 14 of the design. Actions get a handler when their screens exist. */
+/** Screen 14 of the design. Scanning isn't built yet. */
 export default function AdminDashboardScreen() {
-  const openCreateEvent = () => router.push('/admin/create-event');
-  const openAddPoints = () => router.push('/admin/add-points');
+  const { hostId, hostLabel } = useAdminHost();
+  const profileState = useProfile();
+  const greeting = profileState.status === 'ready' ? `Hi ${profileState.profile.firstName}` : 'Hi';
+  const { data, hasFailed, reload } = useManagedItems();
+  const upcoming = data?.events.filter((event) => isUpcoming(event)) ?? [];
+  const openCalls = data?.calls.filter((call) => isCallOpen(call)) ?? [];
+  const registrations = upcoming.reduce((total, event) => total + event.confirmedCount, 0);
 
   return (
     <AdminTabScreen
       header={{
-        hostId: ADMIN_PROFILE.hostId,
-        hostLabel: ADMIN_PROFILE.hostLabel,
-        title: `Hi ${ADMIN_PROFILE.firstName}`,
-        subtitle: ADMIN_PROFILE.role,
+        hostId,
+        hostLabel,
+        title: greeting,
+        subtitle: ADMIN_POSITION_LONG,
         children: (
           <View className="mt-4 flex-row gap-2">
-            <QuickAction label="New event" icon={Plus} isPrimary onPress={openCreateEvent} />
-            <QuickAction label="Add points" icon={Award} onPress={openAddPoints} />
+            <QuickAction
+              label="New event"
+              icon={Plus}
+              isPrimary
+              onPress={() => router.push('/admin/create-event')}
+            />
+            <QuickAction
+              label="Add points"
+              icon={Award}
+              onPress={() => router.push('/admin/add-points')}
+            />
             <QuickAction label="Scan" icon={ScanLine} />
-            <QuickAction label="Open call" icon={UserPlus} />
+            <QuickAction
+              label="Open call"
+              icon={UserPlus}
+              onPress={() => router.push('/admin/create-call')}
+            />
           </View>
         ),
       }}>
-      <View className="px-gutter pb-6 pt-4">
-        <View className="flex-row gap-2.5">
-          {ADMIN_STATS.map((stat) => (
-            <StatTile key={stat.id} label={stat.label} value={stat.value} />
-          ))}
-        </View>
-
-        <View className="mt-3">
-          <TaskCard {...POINTS_TASK} tone="warning" onPress={openAddPoints} />
-        </View>
-
-        <View className="mt-5 gap-2.5">
-          <SectionHeading
-            title="CS events"
-            actionLabel="+ New"
-            onActionPress={openCreateEvent}
-          />
-          <AdminEventList events={ADMIN_EVENTS} />
-        </View>
-
-        <View className="mt-3">
-          <TaskCard {...APPLICATIONS_TASK} />
-        </View>
-
-        <View className="mt-5 gap-2.5">
-          <SectionHeading title="Latest points you added" />
-          <PointsList entries={LATEST_POINTS} />
-        </View>
+      <View className="gap-4 px-gutter pb-6 pt-4">
+        <DataState isLoading={!data} hasFailed={hasFailed} onRetry={reload} />
+        {data ? (
+          <>
+            <View className="flex-row gap-2.5">
+              <StatTile label="Upcoming registrations" value={String(registrations)} />
+              <StatTile label="Open calls" value={String(openCalls.length)} />
+            </View>
+            <AdminManagedLists events={upcoming} calls={openCalls} />
+          </>
+        ) : null}
       </View>
     </AdminTabScreen>
   );

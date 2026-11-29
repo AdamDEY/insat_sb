@@ -1,0 +1,88 @@
+import { expectChange, getDb } from '@/lib/db';
+import { toEventItem } from '@/lib/events';
+import type { EventRow, EventStatus, Registration, RegistrationStatus } from '@/types/event';
+import type { EventDraft } from '@/types/event-form';
+import type { SubunitId } from '@/types/subunit';
+
+type RegistrationRow = { event_id: string; status: RegistrationStatus; ticket_code: string };
+
+async function fetchMyRegistrations() {
+  const { client, userId } = await getDb();
+  // Admins can read other people's rows, so ask for our own.
+  const { data, error } = await client
+    .from('registrations')
+    .select('event_id, status, ticket_code')
+    .eq('user_id', userId);
+  if (error) throw error;
+
+  return new Map<string, Registration>(
+    (data as RegistrationRow[]).map((row) => [
+      row.event_id,
+      { status: row.status, ticketCode: row.ticket_code },
+    ]),
+  );
+}
+
+/** Every event this account may see, soonest first. */
+export async function fetchEvents() {
+  const { client } = await getDb();
+  const [{ data, error }, mine] = await Promise.all([
+    client.from('events').select('*').order('event_date').order('starts_at'),
+    fetchMyRegistrations(),
+  ]);
+  if (error) throw error;
+
+  return (data as EventRow[]).map((row) => toEventItem(row, mine.get(row.id)));
+}
+
+/** `null` when the event doesn't exist or isn't visible to this account. */
+export async function fetchEvent(id: string) {
+  const events = await fetchEvents();
+
+  return events.find((event) => event.id === id) ?? null;
+}
+
+export async function registerForEvent(id: string) {
+  const { client } = await getDb();
+  const { error } = await client.rpc('register_for_event', { target_event: id });
+  if (error) throw error;
+}
+
+export async function cancelRegistration(id: string) {
+  const { client } = await getDb();
+  const { error } = await client.rpc('cancel_registration', { target_event: id });
+  if (error) throw error;
+}
+
+export async function createEvent(draft: EventDraft, hostId: SubunitId, status: EventStatus) {
+  const { client } = await getDb();
+  const { error } = await client.from('events').insert({
+    host_id: hostId,
+    co_host_ids: draft.coHostIds,
+    kind: draft.kind,
+    status,
+    title: draft.title.trim(),
+    description: draft.description.trim(),
+    location: draft.location.trim(),
+    event_date: draft.date,
+    end_date: draft.endDate ?? draft.date,
+    starts_at: draft.startsAt,
+    ends_at: draft.endsAt,
+    seats: Number(draft.seats),
+    registration_closes: draft.closes,
+    has_waitlist: draft.hasWaitlist,
+    what_to_bring: draft.whatToBring.trim(),
+    trainers: draft.trainers.trim(),
+  });
+  if (error) throw error;
+}
+
+export async function setEventStatus(id: string, status: EventStatus) {
+  const { client } = await getDb();
+  expectChange(await client.from('events').update({ status }).eq('id', id).select('id'));
+}
+
+export async function deleteDraftEvent(id: string) {
+  const { client } = await getDb();
+  expectChange(await client.from('events').delete().eq('id', id).select('id'));
+}

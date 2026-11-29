@@ -1,12 +1,4 @@
 import type { Status } from '@/types/status';
-import type { SubunitId } from '@/types/subunit';
-
-export type AdminProfile = {
-  firstName: string;
-  role: string;
-  hostId: SubunitId;
-  hostLabel: string;
-};
 
 export type AdminStat = { id: string; label: string; value: string };
 
@@ -23,7 +15,7 @@ export type AdminEventRow = {
   date: string;
   title: string;
   detail: string;
-  status: Extract<Status, 'published' | 'draft' | 'closed'>;
+  status: Extract<Status, 'published' | 'draft' | 'closed' | 'cancelled'>;
 };
 
 export type PointsEntry = {

@@ -9,10 +9,11 @@ import type { AdminEventRow } from '@/types/admin';
 
 type AdminEventListProps = {
   events: readonly AdminEventRow[];
+  onPress?: (id: string) => void;
 };
 
 /** Grouped list of a host's events with their publication status. */
-export function AdminEventList({ events }: AdminEventListProps) {
+export function AdminEventList({ events, onPress }: AdminEventListProps) {
   return (
     <ListGroup className="overflow-hidden rounded-card border border-border p-0 shadow-none">
       {events.map((event, index) => {
@@ -21,7 +22,10 @@ export function AdminEventList({ events }: AdminEventListProps) {
         return (
           <Fragment key={event.id}>
             {index > 0 ? <Separator /> : null}
-            <ListGroup.Item className="gap-3 px-3.5 py-3">
+            <ListGroup.Item
+              accessibilityRole="button"
+              onPress={() => onPress?.(event.id)}
+              className="gap-3 px-3.5 py-3">
               <ListGroup.ItemPrefix>
                 <View className="w-11 items-center">
                   <AppText variant="overline">{month}</AppText>

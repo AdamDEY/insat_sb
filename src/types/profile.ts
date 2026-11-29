@@ -11,6 +11,7 @@ export type Badge = {
 
 export type MemberProfile = {
   name: string;
+  firstName: string;
   initials: string;
   /** E.g. "RT · 3rd year". */
   detail: string;

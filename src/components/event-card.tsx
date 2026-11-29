@@ -19,7 +19,7 @@ type EventCardProps = {
 
 /** Event row in the feed: date, host, title, meta and seats. */
 export function EventCard({ event, onPress }: EventCardProps) {
-  const seats = getSeatsInfo(event.seatsLeft);
+  const seats = getSeatsInfo(event.seatsLeft, event.hasWaitlist);
   const checkColor = useCSSVariable('--color-success') as string;
 
   return (
@@ -38,6 +38,11 @@ export function EventCard({ event, onPress }: EventCardProps) {
                 Registered
               </AppText>
             </View>
+          ) : null}
+          {event.isWaitlisted ? (
+            <AppText variant="nav" className="font-bold text-warning">
+              On waitlist
+            </AppText>
           ) : null}
         </View>
         <AppText variant="cardTitle">{event.title}</AppText>

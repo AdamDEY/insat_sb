@@ -13,9 +13,9 @@ import { MemberPicker } from '@/components/member-picker';
 import { PointsRulePicker } from '@/components/points-rule-picker';
 import { SelectField } from '@/components/select-field';
 import { UploadZone } from '@/components/upload-zone';
-import { ADMIN_PROFILE } from '@/data/admin-dashboard';
 import { LINKED_EVENT_OPTIONS, MEMBERS, SAMPLE_AWARD } from '@/data/award-points';
 import { POINTS_RULES } from '@/data/points-rules';
+import { useAdminHost } from '@/hooks/useAdminHost';
 import { getPointsInfo } from '@/lib/points';
 
 const RULE_GROUPS = [
@@ -31,6 +31,7 @@ const RULE_GROUPS = [
 
 /** Screen 16 of the design. Nothing is saved until there is a backend. */
 export default function AddPointsScreen() {
+  const { hostLabel } = useAdminHost();
   const [memberIds, setMemberIds] = useState<string[]>(SAMPLE_AWARD.memberIds);
   const [ruleId, setRuleId] = useState(SAMPLE_AWARD.ruleId);
   const [event, setEvent] = useState(SAMPLE_AWARD.event);
@@ -46,7 +47,7 @@ export default function AddPointsScreen() {
   return (
     <AdminFormScreen
       title="Add contribution points"
-      subtitle={`Admin · ${ADMIN_PROFILE.hostLabel}`}
+      subtitle={`Admin · ${hostLabel}`}
       footer={
         <View className="flex-1">
           <AppText variant="body" accessibilityLiveRegion="polite" className="font-bold text-ink">

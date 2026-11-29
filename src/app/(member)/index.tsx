@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AchievementCard } from '@/components/achievement-card';
 import { AppText } from '@/components/app-text';
+import { DataState } from '@/components/data-state';
 import { EventCard } from '@/components/event-card';
 import { FeaturedEventCard } from '@/components/featured-event-card';
 import { NotificationButton } from '@/components/notification-button';
@@ -12,9 +12,15 @@ import { OpenCallCard } from '@/components/open-call-card';
 import { SearchBar } from '@/components/search-bar';
 import { SubunitFilter } from '@/components/subunit-filter';
 import { UnderlineTabs } from '@/components/underline-tabs';
-import { FEATURED_EVENT, FEED, FEED_KIND_OPTIONS, HOME_MEMBER, OPEN_CALL } from '@/data/home-feed';
+import { FEED_KIND_OPTIONS } from '@/data/home-feed';
 import { SUBUNITS } from '@/data/subunits';
+import { useAsyncData } from '@/hooks/useAsyncData';
+import { useProfile } from '@/hooks/useProfile';
+import { getCallMeta, isCallOpen } from '@/lib/calls';
+import { fetchCalls } from '@/lib/calls-api';
 import { formatLongDate } from '@/lib/date';
+import { isUpcoming, toFeaturedEvent } from '@/lib/events';
+import { fetchEvents } from '@/lib/events-api';
 import { matchesFeed } from '@/lib/feed';
 import type { FeedFilters } from '@/types/feed';
 
@@ -22,20 +28,33 @@ import type { FeedFilters } from '@/types/feed';
 const MIN_TOP_INSET = 56;
 const TOP_GAP = 8;
 
-/** Screen 04 of the design. Other cards get a destination when their screens exist. */
+/** Screen 04 of the design. Notifications aren't built yet. */
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
+  const profileState = useProfile();
   const [filters, setFilters] = useState<FeedFilters>({ subunit: 'all', kind: 'all', query: '' });
   const setFilter = <K extends keyof FeedFilters>(key: K, value: FeedFilters[K]) =>
     setFilters((current) => ({ ...current, [key]: value }));
+  const load = useCallback(async () => {
+    const [events, calls] = await Promise.all([fetchEvents(), fetchCalls()]);
 
-  const items = FEED.filter((item) => matchesFeed(item, filters));
-  const showFeatured = matchesFeed(FEATURED_EVENT, filters);
-  const showCall = matchesFeed(OPEN_CALL, filters);
+    return {
+      events: events.filter((event) => isUpcoming(event)),
+      calls: calls.filter((call) => isCallOpen(call)),
+    };
+  }, []);
+  const { data, hasFailed, reload } = useAsyncData(load);
+
+  const matching = data?.events.filter((event) => matchesFeed(event, filters)) ?? [];
+  // The next hackathon is promoted above the list.
+  const featured = matching.find((event) => event.kind === 'hackathon');
+  const items = matching.filter((event) => event !== featured);
+  const calls = data?.calls.filter((call) => matchesFeed(call, filters)) ?? [];
   const listTitle =
     filters.subunit === 'all'
       ? 'Coming up across the branch'
       : `Coming up in ${SUBUNITS[filters.subunit].name}`;
+  const openEvent = (id: string) => router.push({ pathname: '/event/[id]', params: { id } });
 
   return (
     <View className="flex-1 bg-background">
@@ -49,17 +68,17 @@ export default function HomeScreen() {
               {formatLongDate(new Date())}
             </AppText>
             <AppText variant="titleM" accessibilityRole="header">
-              Hi {HOME_MEMBER.firstName}
+              {profileState.status === 'ready' ? `Hi ${profileState.profile.firstName}` : 'Hi'}
             </AppText>
           </View>
-          <NotificationButton unreadCount={HOME_MEMBER.unreadNotifications} />
+          <NotificationButton unreadCount={0} />
         </View>
 
         <View className="mt-4 px-gutter">
           <SearchBar
             value={filters.query}
             onChange={(query) => setFilter('query', query)}
-            placeholder="Search workshops, hackathons, speakers"
+            placeholder="Search events and open calls"
             accessibilityLabel="Search events"
           />
         </View>
@@ -79,16 +98,22 @@ export default function HomeScreen() {
         </View>
 
         <View className="px-gutter pb-6">
-          {showFeatured ? (
-            <View className="mt-4.5">
-              <FeaturedEventCard event={FEATURED_EVENT} />
-            </View>
-          ) : null}
-          {showCall ? (
-            <View className="mt-3">
-              <OpenCallCard call={OPEN_CALL} />
-            </View>
-          ) : null}
+          <View className="mt-4.5 gap-3">
+            <DataState isLoading={!data} hasFailed={hasFailed} onRetry={reload} />
+            {featured ? (
+              <FeaturedEventCard
+                event={toFeaturedEvent(featured)}
+                onPress={() => openEvent(featured.id)}
+              />
+            ) : null}
+            {calls.map((call) => (
+              <OpenCallCard
+                key={call.id}
+                call={{ hostId: call.hostId, title: call.title, meta: getCallMeta(call) }}
+                onPress={() => router.push({ pathname: '/call/[id]', params: { id: call.id } })}
+              />
+            ))}
+          </View>
 
           <View className="mt-5.5 flex-row items-baseline justify-between gap-3">
             <AppText variant="section" accessibilityRole="header" className="flex-1">
@@ -100,24 +125,12 @@ export default function HomeScreen() {
           </View>
 
           <View className="mt-3 gap-3">
-            {items.map((item) =>
-              item.kind === 'achievement' ? (
-                <AchievementCard key={item.id} achievement={item} />
-              ) : (
-                <EventCard
-                  key={item.id}
-                  event={item}
-                  onPress={() =>
-                    router.push({ pathname: '/event/[id]', params: { id: item.id } })
-                  }
-                />
-              ),
-            )}
-            {items.length === 0 && !showFeatured ? (
+            {items.map((event) => (
+              <EventCard key={event.id} event={event} onPress={() => openEvent(event.id)} />
+            ))}
+            {data && items.length === 0 && !featured ? (
               <View className="rounded-card border border-dashed border-border-input px-5 py-7">
-                <AppText className="text-center">
-                  Nothing here yet for this filter.{'\n'}Follow the subunit to be notified first.
-                </AppText>
+                <AppText className="text-center">Nothing here yet for this filter.</AppText>
               </View>
             ) : null}
           </View>
