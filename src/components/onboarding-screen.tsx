@@ -14,6 +14,8 @@ const MIN_BOTTOM_INSET = 32;
 type OnboardingScreenProps = {
   /** Trailing item of the back button row. */
   headerAccessory?: ReactNode;
+  /** Turn off on a starting screen. */
+  showBack?: boolean;
   children: ReactNode;
 };
 
@@ -21,7 +23,11 @@ type OnboardingScreenProps = {
  * White screen with 24px sides and a back button when there's history. Children can pin to the
  * bottom with `mt-auto`.
  */
-export function OnboardingScreen({ headerAccessory, children }: OnboardingScreenProps) {
+export function OnboardingScreen({
+  headerAccessory,
+  showBack = true,
+  children,
+}: OnboardingScreenProps) {
   const insets = useSafeAreaInsets();
   const canGoBack = useCanGoBack();
 
@@ -37,10 +43,10 @@ export function OnboardingScreen({ headerAccessory, children }: OnboardingScreen
         }}>
         <View className="flex-1 px-6">
           <View className="flex-row items-center justify-between gap-3">
-            {canGoBack ? (
+            {showBack && canGoBack ? (
               <IconButton icon={ChevronLeft} accessibilityLabel="Back" onPress={() => router.back()} />
             ) : (
-              // Nothing to return to, e.g. after signing out. Holds the row's height.
+              // Nothing to return to. Holds the row's height.
               <View className="size-touch" />
             )}
             {headerAccessory}

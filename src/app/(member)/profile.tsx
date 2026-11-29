@@ -10,16 +10,14 @@ import { ProfileMenu } from '@/components/profile-menu';
 import { Screen } from '@/components/screen';
 import { SectionHeading } from '@/components/section-heading';
 import { PROFILE } from '@/data/profile';
+import { supabase } from '@/lib/supabase';
 
 /** Screen 11 of the design. */
 export default function ProfileScreen() {
   const [showsName, setShowsName] = useState(PROFILE.showsNameInRankings);
 
-  // There's no session to clear yet. Emptying the stack keeps Back from reaching signed-in screens.
-  const signOut = () => {
-    if (router.canDismiss()) router.dismissAll();
-    router.replace('/sign-in');
-  };
+  // This device only. Ending the session sends the root layout to sign in and drops the history.
+  const signOut = () => void supabase?.auth.signOut({ scope: 'local' });
 
   return (
     <Screen contentClassName="gap-5.5">

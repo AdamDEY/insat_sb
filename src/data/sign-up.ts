@@ -20,8 +20,10 @@ export const INTEREST_SUBUNIT_IDS: readonly SubunitId[] = [
 ];
 
 export const EMPTY_SIGN_UP: SignUpDraft = {
-  fullName: '',
+  firstName: '',
+  lastName: '',
   email: '',
+  phone: '',
   ieeeNumber: '',
   password: '',
   interestIds: [],
