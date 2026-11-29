@@ -7,13 +7,13 @@ import { View } from 'react-native';
 import { AppButton } from '@/components/app-button';
 import { AppText } from '@/components/app-text';
 import { FormField } from '@/components/form-field';
-import { LabelledDivider } from '@/components/labelled-divider';
+// import { LabelledDivider } from '@/components/labelled-divider';
 import { OnboardingScreen } from '@/components/onboarding-screen';
 import type { SignInDraft } from '@/types/auth';
 
 /**
  * Screen 02 of the design. There's no authentication yet: "Sign in" just opens the feed, and the
- * password reset and third-party buttons do nothing.
+ * password reset does nothing.
  */
 export default function SignInScreen() {
   const [draft, setDraft] = useState<SignInDraft>({ email: '', password: '' });
@@ -65,6 +65,7 @@ export default function SignInScreen() {
 
       <AppButton label="Sign in" className="mt-7" onPress={() => router.dismissTo('/')} />
 
+      {/* Third-party sign-in is hidden for now. Restore the divider's import with it.
       <View className="my-6">
         <LabelledDivider label="or" />
       </View>
@@ -73,6 +74,7 @@ export default function SignInScreen() {
         <AppButton label="Continue with Google" variant="outline" size="md" />
         <AppButton label="Continue with IEEE account" variant="outline" size="md" />
       </View>
+      */}
 
       <PressableFeedback
         accessibilityRole="button"

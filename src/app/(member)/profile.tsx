@@ -15,6 +15,12 @@ import { PROFILE } from '@/data/profile';
 export default function ProfileScreen() {
   const [showsName, setShowsName] = useState(PROFILE.showsNameInRankings);
 
+  // There's no session to clear yet. Emptying the stack keeps Back from reaching signed-in screens.
+  const signOut = () => {
+    if (router.canDismiss()) router.dismissAll();
+    router.replace('/sign-in');
+  };
+
   return (
     <Screen contentClassName="gap-5.5">
       <ProfileHeader profile={PROFILE} />
@@ -31,6 +37,7 @@ export default function ProfileScreen() {
         certificatesAvailable={PROFILE.certificatesAvailable}
         showsNameInRankings={showsName}
         onShowsNameInRankingsChange={setShowsName}
+        onSignOut={signOut}
       />
       {/* Temporary way into the admin side until there are roles and sign-in. */}
       <AppButton label="Open admin side" variant="outline" onPress={() => router.push('/admin')} />

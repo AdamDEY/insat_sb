@@ -27,6 +27,11 @@ export default function SignUpScreen() {
   const [draft, setDraft] = useState(EMPTY_SIGN_UP);
   const setField = <K extends keyof SignUpDraft>(field: K, value: SignUpDraft[K]) =>
     setDraft((current) => ({ ...current, [field]: value }));
+  const openFeed = () => {
+    // Drops sign in from underneath, so the feed can't be swiped back to it.
+    if (router.canDismiss()) router.dismissAll();
+    router.replace('/');
+  };
 
   return (
     <OnboardingScreen
@@ -129,7 +134,7 @@ export default function SignUpScreen() {
         <AppButton
           label="Create account"
           isDisabled={!draft.hasConsented}
-          onPress={() => router.dismissTo('/')}
+          onPress={openFeed}
         />
       </View>
     </OnboardingScreen>
