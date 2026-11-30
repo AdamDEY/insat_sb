@@ -47,6 +47,13 @@ export function isUpcoming(event: EventItem, now = new Date()) {
   return event.status === 'published' && !hasEnded(event, now);
 }
 
+/** Whether a registered member's ticket can be used. */
+export function getTicketStatus(event: EventItem) {
+  if (event.status === 'cancelled') return 'cancelled';
+
+  return event.isWaitlisted ? 'waitlisted' : 'confirmed';
+}
+
 /** What the featured card at the top of Home shows. */
 export function toFeaturedEvent(event: EventItem): FeaturedEvent {
   const end = event.endsOn === event.startsAt ? '' : ` – ${formatShortDate(event.endsOn)}`;

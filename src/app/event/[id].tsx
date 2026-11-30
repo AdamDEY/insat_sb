@@ -47,7 +47,7 @@ export default function EventDetailsScreen() {
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const { data: event, isError, refetch } = useEvent(id);
-  const { run, isBusy, failure } = useAction([queryKeys.events]);
+  const { run, isBusy, failure } = useAction([queryKeys.events, queryKeys.tickets]);
   const sheetRef = useRef<BottomSheetRef>(null);
   const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
 

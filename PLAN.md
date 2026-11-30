@@ -8,7 +8,7 @@ Work on one step at a time, in order. New ideas go in [Later](#later).
 
 | Area | Status |
 |---|---|
-| Screens still to build | 01, 07 (QR and barcode), 08, 10, 19, 20 |
+| Screens still to build | 01, 08, 10, 19, 20 |
 | Real data | Profile, admin roles, events, registrations, tickets, open calls and applications, cached with React Query |
 | Still sample data | My activity and points (09, 16, 17) |
 | Database | All migrations applied and recorded |
@@ -94,7 +94,10 @@ Steps 1–6 make a usable first version. Steps 7–9 can wait if there is a dead
 
 Needs a physical phone to test the camera.
 
-- [ ] Decide: save data on the phone so tickets show offline
+- [x] Decide: tickets show without a connection
+- [x] Save the member's own tickets on the phone, and remove them on sign out (removal on sign out untried)
+- [x] Ticket screen with QR code (07); no barcode toggle
+- [ ] Test on a physical phone in airplane mode, including opening the app from closed
 - [ ] Ticket scanner with check-in and check-out
 - [ ] Live attendance list
 
@@ -144,7 +147,6 @@ Rules are in `DESIGN.md`, section 10.
 
 - Step 2: confirm the assumed admin rules, and run the access tests.
 - Any new screen: the design canvas link.
-- Step 5: a physical phone.
 
 ## Later
 

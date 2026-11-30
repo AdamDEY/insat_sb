@@ -21,7 +21,7 @@ export default function ManageEventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { hostLabel } = useAdminHost();
   const { data: event, isError, refetch } = useEvent(id);
-  const { run, isBusy, failure } = useAction([queryKeys.events]);
+  const { run, isBusy, failure } = useAction([queryKeys.events, queryKeys.tickets]);
   const [confirming, setConfirming] = useState<'cancel' | 'delete'>();
 
   const leave = () => {
