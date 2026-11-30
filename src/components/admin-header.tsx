@@ -12,6 +12,8 @@ type AdminHeaderProps = {
   title: string;
   subtitle?: string;
   topInset: number;
+  /** Sits opposite the role pill. */
+  action?: ReactNode;
   titleVariant?: 'titleM' | 'titleS';
   children?: ReactNode;
 };
@@ -23,20 +25,24 @@ export function AdminHeader({
   title,
   subtitle,
   topInset,
+  action,
   titleVariant = 'titleM',
   children,
 }: AdminHeaderProps) {
   return (
     <View className="bg-navy-900 px-gutter pb-5" style={{ paddingTop: topInset }}>
-      <Chip
-        size="sm"
-        pointerEvents="none"
-        className={cn('self-start rounded-tag px-2.5 py-1', SUBUNITS[hostId].solidBg)}>
-        <Chip.Label className="font-ui text-nav font-bold uppercase tracking-[0.6px] text-on-navy">
-          Admin · {hostLabel}
-        </Chip.Label>
-      </Chip>
-      <AppText variant={titleVariant} accessibilityRole="header" className="mt-3 text-on-navy">
+      <View className="min-h-touch flex-row items-center justify-between gap-3">
+        <Chip
+          size="sm"
+          pointerEvents="none"
+          className={cn('shrink self-center rounded-tag px-2.5 py-1', SUBUNITS[hostId].solidBg)}>
+          <Chip.Label className="font-ui text-nav font-bold uppercase tracking-[0.6px] text-on-navy">
+            Admin · {hostLabel}
+          </Chip.Label>
+        </Chip>
+        {action}
+      </View>
+      <AppText variant={titleVariant} accessibilityRole="header" className="mt-1 text-on-navy">
         {title}
       </AppText>
       {subtitle ? (

@@ -56,6 +56,22 @@ export async function fetchEvent(id: string) {
     : null;
 }
 
+type TicketRow = RegistrationRow & { events: EventRow };
+
+/** The member's registrations with their events, soonest first. Saved on the phone. */
+export async function fetchTickets() {
+  const { client, userId } = await getDb();
+  const { data, error } = await client
+    .from('registrations')
+    .select('event_id, status, ticket_code, events(*)')
+    .eq('user_id', userId);
+  if (error) throw error;
+
+  return (data as unknown as TicketRow[])
+    .map((row) => toEventItem(row.events, toRegistration(row)))
+    .sort((a, b) => `${a.startsAt} ${a.time}`.localeCompare(`${b.startsAt} ${b.time}`));
+}
+
 export async function registerForEvent(id: string) {
   const { client } = await getDb();
   const { error } = await client.rpc('register_for_event', { target_event: id });

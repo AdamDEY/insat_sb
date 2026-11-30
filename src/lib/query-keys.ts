@@ -4,6 +4,9 @@ export const queryKeys = {
   adminRoles: ['admin-role'],
   adminRole: (userId?: string) => ['admin-role', userId] as const,
   admins: ['admins'],
+  /** Filed per account, so saved tickets are never read by another one. */
+  tickets: ['tickets'],
+  myTickets: (userId?: string) => ['tickets', userId] as const,
   events: ['events'],
   event: (id: string) => ['events', id] as const,
   calls: ['calls'],

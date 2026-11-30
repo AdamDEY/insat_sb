@@ -9,7 +9,8 @@
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.insatsb.app"
+      "bundleIdentifier": "com.insatsb.app",
+      "appleTeamId": "8U3B55C4X2"
     },
     "android": {
       "adaptiveIcon": {
