@@ -3,6 +3,7 @@ const MESSAGES: Record<string, string> = {
   profile_required: 'Complete your profile before doing this.',
   event_unavailable: 'This event isn’t open any more.',
   registration_closed: 'Registration has closed.',
+  event_ended: 'The event is over.',
   event_full: 'The event is full.',
   event_started: 'The event has started, so this can’t be cancelled.',
   call_closed: 'This call has closed.',

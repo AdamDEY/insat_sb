@@ -32,7 +32,9 @@ begin
     ('cs', 'workshop', 'published', 'rls open', 'Lab', current_date + 30, current_date + 30,
      '09:00', '12:00', 1, current_date + 20),
     ('cs', 'workshop', 'draft', 'rls draft', 'Lab', current_date + 30, current_date + 30,
-     '09:00', '12:00', 5, current_date + 20);
+     '09:00', '12:00', 5, current_date + 20),
+    ('cs', 'workshop', 'published', 'rls ended', 'Lab', current_date - 1, current_date - 1,
+     '09:00', '12:00', 5, current_date - 1);
 
   begin
     insert into public.events
@@ -61,6 +63,14 @@ declare
   the_call uuid := (select id from public.open_calls where title = 'rls call');
 begin
   assert (select count(*) from public.events where title = 'rls draft') = 0, 'member sees a draft';
+
+  begin
+    perform public.register_for_event((select id from public.events where title = 'rls ended'));
+    raise exception 'registered for an ended event';
+  exception when check_violation then
+    assert sqlerrm = 'event_ended', 'wrong reason: ' || sqlerrm;
+  end;
+
   assert public.register_for_event(open_event) = 'confirmed', 'first seat not confirmed';
   assert public.register_for_event(open_event) = 'confirmed', 'second tap changed status';
 

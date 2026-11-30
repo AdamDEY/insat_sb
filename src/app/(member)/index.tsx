@@ -15,6 +15,8 @@ import { UnderlineTabs } from '@/components/underline-tabs';
 import { FEED_KIND_OPTIONS } from '@/data/home-feed';
 import { SUBUNITS } from '@/data/subunits';
 import { useAsyncData } from '@/hooks/useAsyncData';
+import { useLiveRefresh } from '@/hooks/useLiveRefresh';
+import { useNow } from '@/hooks/useNow';
 import { useProfile } from '@/hooks/useProfile';
 import { getCallMeta, isCallOpen } from '@/lib/calls';
 import { fetchCalls } from '@/lib/calls-api';
@@ -27,6 +29,7 @@ import type { FeedFilters } from '@/types/feed';
 // The design reserves 56 above the header on a 390×844 frame.
 const MIN_TOP_INSET = 56;
 const TOP_GAP = 8;
+const LIVE_TABLES = ['events', 'open_calls'] as const;
 
 /** Screen 04 of the design. Notifications aren't built yet. */
 export default function HomeScreen() {
@@ -38,14 +41,15 @@ export default function HomeScreen() {
   const load = useCallback(async () => {
     const [events, calls] = await Promise.all([fetchEvents(), fetchCalls()]);
 
-    return {
-      events: events.filter((event) => isUpcoming(event)),
-      calls: calls.filter((call) => isCallOpen(call)),
-    };
+    return { events, calls: calls.filter((call) => isCallOpen(call)) };
   }, []);
   const { data, hasFailed, reload } = useAsyncData(load);
+  useLiveRefresh(LIVE_TABLES, reload);
 
-  const matching = data?.events.filter((event) => matchesFeed(event, filters)) ?? [];
+  const now = useNow();
+
+  const matching =
+    data?.events.filter((event) => isUpcoming(event, now) && matchesFeed(event, filters)) ?? [];
   // The next hackathon is promoted above the list.
   const featured = matching.find((event) => event.kind === 'hackathon');
   const items = matching.filter((event) => event !== featured);

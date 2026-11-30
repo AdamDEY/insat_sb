@@ -2,7 +2,7 @@
 
 Work on one step at a time, in order. New ideas go in [Later](#later).
 
-**Current step: test steps 2, 3, 4 and 8 with a second account**
+**Current step: finish Home live updates, then add React Query**
 
 - The code is merged into `main`, and Supabase's migration history lists all three migrations.
 - Neither file in `supabase/tests/` has been run.
@@ -82,6 +82,22 @@ Steps 1–6 make a usable first version. Steps 7–9 can wait if there is a dead
 - [ ] Ticket with QR code and barcode (with scanning)
 
 **Done when:** a member registers and gets a ticket.
+
+### [ ] Next: data cache with React Query (before step 5)
+
+Start on its own branch, after Home live updates are tested.
+
+- [x] Home live updates: code merged and migration applied
+- [x] Ended events leave Home, and the database refuses registration for them
+- [ ] Check that a new event appears on another simulator's Home without a relaunch
+- [ ] Add TanStack Query with one shared cache, cleared on sign out
+- [ ] Replace `useAsyncData`, `useAction` and the other custom loading hooks
+- [ ] Load one event or call by its id instead of fetching all of them
+- [ ] Live updates mark cached data as out of date
+- [ ] Refetch when the app returns to the foreground
+- [ ] Decide: save data on the phone so tickets show offline
+
+**Done when:** moving between screens shows data at once, and changes still appear without restarting the app.
 
 ### [ ] 5. Attendance (19, 20)
 
