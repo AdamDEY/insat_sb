@@ -11,13 +11,26 @@ export type PointsRule = {
   detail?: string;
 };
 
+export type ContributionRuleId = 'lead' | 'trainer' | 'organizer' | 'media' | 'logistics';
+
 export type AuditEntry = {
   id: string;
-  /** Points as logged, e.g. "+5 × 3". */
+  /** Points as logged, e.g. "+5". */
   amount: string;
   description: string;
-  /** Who made the change and when. */
+  /** Who added it and when. */
   meta: string;
-  /** Set when the award was taken back. */
-  revokedReason?: string;
+  /** Set when the award was taken back: why, and by whom. */
+  revoked?: { reason: string; by: string };
+  /** Whether this admin may still take it back. */
+  canRevoke: boolean;
+};
+
+/** Contribution points to give to one or several members. */
+export type AwardDraft = {
+  memberIds: readonly string[];
+  ruleId: ContributionRuleId;
+  /** Missing for club work outside an event. */
+  eventId?: string;
+  note: string;
 };

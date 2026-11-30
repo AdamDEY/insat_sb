@@ -10,9 +10,9 @@ Work on one step at a time, in order. New ideas go in [Later](#later).
 |---|---|
 | Screens still to build | 01, 08, 10 |
 | Real data | Profile, admin roles, events, registrations, tickets, open calls and applications, cached with React Query |
-| Still sample data | Contribution points and the audit log (16, 17) |
+| Still sample data | None |
 | Database | All migrations applied and recorded |
-| Access rule tests | `attendance.sql` and `points.sql` passed; the other two files in `supabase/tests/` haven’t been run |
+| Access rule tests | `attendance.sql`, `points.sql` and `contributions.sql` passed; the other two files in `supabase/tests/` haven’t been run |
 
 Screen numbers refer to the table in `DESIGN.md`.
 
@@ -117,9 +117,12 @@ Rules are in `DESIGN.md`, section 10.
 - [x] Apply `supabase/migrations/20261130160000_attendance_points.sql`
 - [x] Record it in the migration history
 - [x] Run `supabase/tests/points.sql`: passed
-- [ ] Decide: who adds contribution points, since the app has no secretary role
-- [ ] Manual contribution points (16)
-- [ ] Audit log (17)
+- [x] Decide: admins add contribution points, never to themselves; once a day without an event; every admin sees the log and revokes only what their role covers
+- [x] Manual contribution points (16): code written, untried with real data; no photo proof
+- [x] Audit log with revoking (17): code written, untried with real data; no export
+- [x] Apply `supabase/migrations/20261130170000_contribution_points.sql`
+- [x] Record it in the migration history
+- [x] Run `supabase/tests/contributions.sql`: passed
 - [ ] Position points per semester
 
 **Done when:** every point shows where it came from.

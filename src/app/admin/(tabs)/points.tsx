@@ -1,16 +1,21 @@
 import { router } from 'expo-router';
-import { LinkButton } from 'heroui-native';
 import { View } from 'react-native';
 
 import { AdminTabScreen } from '@/components/admin-tab-screen';
 import { AppButton } from '@/components/app-button';
+import { AppText } from '@/components/app-text';
 import { AuditList } from '@/components/audit-list';
 import { BulletCard } from '@/components/bullet-card';
+import { DataState } from '@/components/data-state';
+import { FailureBanner } from '@/components/failure-banner';
 import { GroupLabel } from '@/components/group-label';
 import { RuleList } from '@/components/rule-list';
-import { AUDIT_LOG, SAFEGUARDS } from '@/data/points-log';
-import { POINTS_RULES, POINTS_SOURCE_LABELS } from '@/data/points-rules';
+import { POINTS_RULES, POINTS_SOURCE_LABELS, SAFEGUARDS } from '@/data/points-rules';
+import { useAction } from '@/hooks/useAction';
 import { useAdminHost } from '@/hooks/useAdminHost';
+import { usePointsLog } from '@/hooks/usePointsLog';
+import { revokeAward } from '@/lib/points-api';
+import { queryKeys } from '@/lib/query-keys';
 import type { PointsSource } from '@/types/points';
 
 const SOURCES: readonly PointsSource[] = ['attendance', 'contribution', 'position'];
@@ -18,6 +23,8 @@ const SOURCES: readonly PointsSource[] = ['attendance', 'contribution', 'positio
 /** Screen 17 of the design. */
 export default function AdminPointsScreen() {
   const { hostId, hostLabel } = useAdminHost();
+  const { data: log, isError, refetch } = usePointsLog();
+  const { run, isBusy, failure } = useAction([queryKeys.pointsLog, queryKeys.points]);
 
   return (
     <AdminTabScreen
@@ -39,18 +46,21 @@ export default function AdminPointsScreen() {
         <GroupLabel>Safeguards</GroupLabel>
         <BulletCard items={SAFEGUARDS} />
 
-        <GroupLabel
-          action={
-            // Does nothing until there is a log to export.
-            <LinkButton className="-my-3 min-h-touch" accessibilityLabel="Export audit log">
-              <LinkButton.Label className="font-ui text-small font-semibold text-accent">
-                Export
-              </LinkButton.Label>
-            </LinkButton>
-          }>
-          Audit log · whole branch
-        </GroupLabel>
-        <AuditList entries={AUDIT_LOG} />
+        <GroupLabel>Audit log · whole branch</GroupLabel>
+        <View className="gap-2.5">
+          <DataState isLoading={!log} hasFailed={isError} onRetry={() => void refetch()} />
+          <FailureBanner message={failure} />
+          {log?.length ? (
+            <AuditList
+              entries={log}
+              isBusy={isBusy}
+              onRevoke={(id, reason) => run(() => revokeAward(id, reason))}
+            />
+          ) : null}
+          {log?.length === 0 ? (
+            <AppText variant="meta">No contribution points have been added yet.</AppText>
+          ) : null}
+        </View>
 
         <AppButton
           label="Add contribution points"
