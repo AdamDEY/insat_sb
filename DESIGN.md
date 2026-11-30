@@ -380,7 +380,7 @@ Screen recipe (light):
 | | Hackathon or competition | +25 |
 | | Branch gathering | +5 |
 | | No-show without cancelling 24 h before | −5 |
-| Contributions (secretaries) | Event lead or coordinator | +25 |
+| Contributions (admins) | Event lead or coordinator | +25 |
 | | Trainer or speaker | +20 |
 | | Organizing team member | +15 |
 | | Design, media or communication | +10 |

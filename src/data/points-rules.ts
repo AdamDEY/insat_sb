@@ -2,7 +2,7 @@ import type { PointsRule, PointsSource } from '@/types/points';
 
 export const POINTS_SOURCE_LABELS: Record<PointsSource, string> = {
   attendance: 'Attendance · automatic from scans',
-  contribution: 'Contributions · added by secretaries',
+  contribution: 'Contributions · added by admins',
   position: 'Positions · per semester, SB approval',
 };
 
@@ -19,4 +19,12 @@ export const POINTS_RULES: readonly PointsRule[] = [
   { id: 'sb-board', source: 'position', label: 'SB executive board member', points: 40, unit: 'per semester', detail: 'chair, vice chair, secretary, treasurer' },
   { id: 'chair', source: 'position', label: 'Subunit chair or secretary', points: 30, unit: 'per semester', detail: 'any of the 8 subunits' },
   { id: 'committee', source: 'position', label: 'Committee member', points: 20, unit: 'per semester', detail: 'webmaster, media, logistics…' },
+];
+
+export const SAFEGUARDS: readonly string[] = [
+  'One award per member, per event, per category; without an event, once a day',
+  'Admins award for their own subunit, the SB board admin for any',
+  'Nobody awards points to themselves',
+  'Any award can be revoked within 7 days, with a written reason',
+  'Every change is in the log below and visible to the member',
 ];

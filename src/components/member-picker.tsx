@@ -1,38 +1,47 @@
 import { Avatar, cn, ControlField, SearchField } from 'heroui-native';
-import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { filterMembers } from '@/lib/members';
 import type { Member } from '@/types/member';
 
 type MemberPickerProps = {
-  members: readonly Member[];
-  selectedIds: readonly string[];
-  onChange: (selectedIds: string[]) => void;
+  query: string;
+  onQueryChange: (query: string) => void;
+  /** Matches for the query. Missing while they load. */
+  results?: readonly Member[];
+  selected: readonly Member[];
+  onChange: (selected: Member[]) => void;
 };
 
 /** Searchable checklist of members. Searching never changes who is selected. */
-export function MemberPicker({ members, selectedIds, onChange }: MemberPickerProps) {
-  const [query, setQuery] = useState('');
-  const results = filterMembers(members, query);
+export function MemberPicker({
+  query,
+  onQueryChange,
+  results,
+  selected,
+  onChange,
+}: MemberPickerProps) {
+  const matches = results ?? [];
+  // Someone already picked stays in the list when the search no longer finds them.
+  const kept = selected.filter((member) => !matches.some((match) => match.id === member.id));
 
   return (
     <View className="gap-2.5">
-      <SearchField value={query} onChange={setQuery}>
+      <SearchField value={query} onChange={onQueryChange}>
         <SearchField.Group>
           <SearchField.SearchIcon />
           <SearchField.Input
             accessibilityLabel="Search members"
             placeholder="Name, email or IEEE number"
+            autoCorrect={false}
             className="h-touch font-ui text-[14px]"
           />
           <SearchField.ClearButton />
         </SearchField.Group>
       </SearchField>
       <View className="gap-1.5">
-        {results.map((member) => {
-          const isSelected = selectedIds.includes(member.id);
+        {[...kept, ...matches].map((member) => {
+          const isSelected = selected.some((item) => item.id === member.id);
 
           return (
             <ControlField
@@ -41,8 +50,8 @@ export function MemberPicker({ members, selectedIds, onChange }: MemberPickerPro
               onSelectedChange={(value) =>
                 onChange(
                   value
-                    ? [...selectedIds, member.id]
-                    : selectedIds.filter((id) => id !== member.id),
+                    ? [...selected, member]
+                    : selected.filter((item) => item.id !== member.id),
                 )
               }
               className={cn(
@@ -68,7 +77,9 @@ export function MemberPicker({ members, selectedIds, onChange }: MemberPickerPro
             </ControlField>
           );
         })}
-        {results.length === 0 ? <AppText variant="meta">No member matches that name.</AppText> : null}
+        {results?.length === 0 ? (
+          <AppText variant="meta">No other member matches that search.</AppText>
+        ) : null}
       </View>
     </View>
   );

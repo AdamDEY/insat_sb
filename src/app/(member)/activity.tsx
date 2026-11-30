@@ -52,7 +52,7 @@ export default function ActivityScreen() {
                 <ActivityHistory entries={activity.history} />
               ) : (
                 <AppText variant="meta">
-                  Nothing yet. An event counts once its scanning has closed.
+                  Nothing yet. Events count once their scanning has closed.
                 </AppText>
               )}
             </View>

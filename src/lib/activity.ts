@@ -1,3 +1,4 @@
+import { POINTS_RULES } from '@/data/points-rules';
 import { SUBUNITS } from '@/data/subunits';
 import { formatStay } from '@/lib/attendance';
 import { toIsoDate } from '@/lib/date';
@@ -5,9 +6,11 @@ import type {
   ActivityEntry,
   ActivityStat,
   ActivitySummary,
+  AwardRecord,
   PointsRecord,
   SubunitPoints,
 } from '@/types/activity';
+import type { SubunitId } from '@/types/subunit';
 
 /** A season starts on 1 September, as `Date` numbers months. */
 const SEASON_START_MONTH = 8;
@@ -23,8 +26,27 @@ function wasThere(record: PointsRecord) {
   return record.checkedIn !== null;
 }
 
-function total(records: readonly PointsRecord[]) {
-  return records.reduce((sum, record) => sum + record.points, 0);
+/** One change to the score, whatever caused it. */
+type Change = { date: string; hostId: SubunitId; entry: ActivityEntry };
+
+function total(changes: readonly Change[]) {
+  return changes.reduce((sum, change) => sum + change.entry.points, 0);
+}
+
+/** Who added the points, or why they were taken back. */
+function describeAward(award: AwardRecord): ActivityEntry {
+  const rule = POINTS_RULES.find((item) => item.id === award.ruleId);
+  const event = award.eventTitle ? ` · ${award.eventTitle}` : '';
+  const note = award.note ? ` · ${award.note}` : '';
+  const entry = { id: award.id, title: `${rule?.label ?? 'Contribution'}${event}` };
+
+  return award.revokeReason
+    ? { ...entry, points: 0, detail: `Revoked: ${award.revokeReason}`, isShortfall: true }
+    : {
+        ...entry,
+        points: award.points,
+        detail: `Contribution · added by ${SUBUNITS[award.hostId].name} admin${note}`,
+      };
 }
 
 /** Why an event gave, cost or didn't change points. */
@@ -82,31 +104,47 @@ function toStats(records: readonly PointsRecord[]): ActivityStat[] {
 }
 
 /** Hosts that gave points, highest first. */
-function toSubunitPoints(records: readonly PointsRecord[]): SubunitPoints[] {
-  return [...new Set(records.map((record) => record.hostId))]
+function toSubunitPoints(changes: readonly Change[]): SubunitPoints[] {
+  return [...new Set(changes.map((change) => change.hostId))]
     .map((subunitId) => ({
       subunitId,
-      points: total(records.filter((record) => record.hostId === subunitId)),
+      points: total(changes.filter((change) => change.hostId === subunitId)),
     }))
     .filter((row) => row.points > 0)
     .sort((a, b) => b.points - a.points);
 }
 
-/** Everything the activity screen shows for the current season. Records come newest first. */
-export function toActivity(all: readonly PointsRecord[], now = new Date()) {
+/** Everything the activity screen shows for the current season. */
+export function toActivity(
+  all: { records: readonly PointsRecord[]; awards: readonly AwardRecord[] },
+  now = new Date(),
+) {
   const season = getSeason(now);
-  const records = all.filter((record) => record.endsOn >= season.startsOn);
+  const records = all.records.filter((record) => record.endsOn >= season.startsOn);
+  const awards = all.awards.filter((award) => award.awardedOn >= season.startsOn);
+  const changes: Change[] = [
+    ...records.map((record) => ({
+      date: record.endsOn,
+      hostId: record.hostId,
+      entry: describe(record),
+    })),
+    ...awards.map((award) => ({
+      date: award.awardedOn,
+      hostId: award.hostId,
+      entry: describeAward(award),
+    })),
+  ].sort((a, b) => b.date.localeCompare(a.date));
   const month = toIsoDate(now).slice(0, 7);
   const summary: ActivitySummary = {
     season: season.label,
-    score: total(records),
-    scoreThisMonth: total(records.filter((record) => record.endsOn.startsWith(month))),
+    score: total(changes),
+    scoreThisMonth: total(changes.filter((change) => change.date.startsWith(month))),
   };
 
   return {
     summary,
     stats: toStats(records),
-    subunits: toSubunitPoints(records),
-    history: records.map(describe),
+    subunits: toSubunitPoints(changes),
+    history: changes.map((change) => change.entry),
   };
 }

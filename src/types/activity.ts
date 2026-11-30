@@ -1,3 +1,4 @@
+import type { ContributionRuleId } from '@/types/points';
 import type { SubunitId } from '@/types/subunit';
 
 export type ActivitySummary = {
@@ -15,6 +16,20 @@ export type PointsOutcome =
   | 'no_check_out'
   | 'no_show'
   | 'late_cancel';
+
+/** Points an admin added by hand, as the database reports them. */
+export type AwardRecord = {
+  id: string;
+  ruleId: ContributionRuleId;
+  points: number;
+  hostId: SubunitId;
+  eventTitle: string | null;
+  note: string;
+  /** ISO 8601 */
+  awardedOn: string;
+  /** Set when the award was taken back, so it no longer counts. */
+  revokeReason: string | null;
+};
 
 /** What one event did to the member's score, as the database reports it. */
 export type PointsRecord = {

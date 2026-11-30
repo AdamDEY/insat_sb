@@ -15,5 +15,8 @@ export const queryKeys = {
   call: (id: string) => ['calls', id] as const,
   applications: ['applications'],
   points: ['points'],
+  pointsLog: ['points-log'],
+  /** Holds other members' names, so it's never saved on the phone. */
+  memberSearch: (search: string, eventId?: string) => ['member-search', search, eventId] as const,
   applicants: (callId: string) => ['applicants', callId] as const,
 } as const;
