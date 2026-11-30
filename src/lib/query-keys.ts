@@ -7,6 +7,8 @@ export const queryKeys = {
   /** Filed per account, so saved tickets are never read by another one. */
   tickets: ['tickets'],
   myTickets: (userId?: string) => ['tickets', userId] as const,
+  attendance: ['attendance'],
+  eventAttendance: (eventId: string) => ['attendance', eventId] as const,
   events: ['events'],
   event: (id: string) => ['events', id] as const,
   calls: ['calls'],
