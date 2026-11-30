@@ -37,9 +37,14 @@ export function toEventItem(row: EventRow, registration?: Registration): EventIt
   };
 }
 
+/** Whether the end time on the last day has passed. */
+export function hasEnded(event: EventItem, now = new Date()) {
+  return now >= toDateTime(event.endsOn, event.time.slice(-5));
+}
+
 /** Published and not over yet. */
-export function isUpcoming(event: EventItem, today = toIsoDate(new Date())) {
-  return event.status === 'published' && event.endsOn >= today;
+export function isUpcoming(event: EventItem, now = new Date()) {
+  return event.status === 'published' && !hasEnded(event, now);
 }
 
 /** What the featured card at the top of Home shows. */
@@ -59,7 +64,7 @@ export function toFeaturedEvent(event: EventItem): FeaturedEvent {
 }
 
 /** One line of the admin's event list. */
-export function toAdminEventRow(event: EventItem, today = toIsoDate(new Date())): AdminEventRow {
+export function toAdminEventRow(event: EventItem, now = new Date()): AdminEventRow {
   const registered = `${event.confirmedCount} / ${event.seats} registered`;
   const waitlist = event.waitlistCount > 0 ? ` · ${event.waitlistCount} on waitlist` : '';
 
@@ -69,8 +74,7 @@ export function toAdminEventRow(event: EventItem, today = toIsoDate(new Date()))
     title: event.title,
     detail:
       event.status === 'draft' ? 'Not visible to members yet' : `${registered}${waitlist}`,
-    status:
-      event.status === 'published' && event.endsOn < today ? 'closed' : event.status,
+    status: event.status === 'published' && hasEnded(event, now) ? 'closed' : event.status,
   };
 }
 
@@ -85,7 +89,7 @@ export function formatShortDate(isoDate: string) {
 export function getRegistrationInfo(event: EventItem, now = new Date()) {
   const today = toIsoDate(now);
   const isOpen = event.status === 'published' && today <= event.registrationCloses;
-  const hasStarted = now >= getStart(event);
+  const hasStarted = now >= toDateTime(event.startsAt, event.time.slice(0, 5));
   const caption = `${event.confirmedCount} of ${event.seats} registered · closes ${formatShortDate(event.registrationCloses)}`;
   const headline = getSeatsInfo(event.seatsLeft, event.hasWaitlist).label;
 
@@ -100,6 +104,10 @@ export function getRegistrationInfo(event: EventItem, now = new Date()) {
       actionLabel: hasStarted ? 'Registered' : 'Cancel',
       action: hasStarted ? null : ('cancel' as const),
     };
+  }
+
+  if (hasEnded(event, now)) {
+    return { headline: 'Event over', caption, actionLabel: 'Closed', action: null };
   }
 
   if (!isOpen) {
@@ -120,12 +128,13 @@ export function getRegistrationInfo(event: EventItem, now = new Date()) {
   };
 }
 
-function getStart(event: EventItem) {
-  const start = parseDate(event.startsAt);
-  const [hours, minutes] = event.time.slice(0, 5).split(':').map(Number);
-  start.setHours(hours, minutes);
+/** A local date and `HH:MM` time as one moment. */
+function toDateTime(isoDate: string, time: string) {
+  const moment = parseDate(isoDate);
+  const [hours, minutes] = time.split(':').map(Number);
+  moment.setHours(hours, minutes);
 
-  return start;
+  return moment;
 }
 
 /** The message to show under each field that isn't ready to save. */
