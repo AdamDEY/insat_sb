@@ -2,9 +2,9 @@
 
 Work on one step at a time, in order. New ideas go in [Later](#later).
 
-**Current step: test steps 2, 3, 4 and 8 with a second account, then ship them**
+**Current step: test steps 2, 3, 4 and 8 with a second account**
 
-- The events and open calls migration was applied by hand in the SQL editor, so Supabase's migration history doesn't list it yet.
+- The code is merged into `main`, and Supabase's migration history lists all three migrations.
 - Neither file in `supabase/tests/` has been run.
 
 ## Status on 2026-11-29
@@ -66,7 +66,7 @@ Steps 1–6 make a usable first version. Steps 7–9 can wait if there is a dead
 
 - [x] Migration written: events and access rules
 - [x] Apply the migration
-- [ ] Record it in the migration history
+- [x] Record it in the migration history
 - [ ] Run `supabase/tests/events_and_open_calls.sql`
 - [x] Admins publish events (tried); drafts, cancelling and deleting are untried
 - [x] Home and event details read real events
