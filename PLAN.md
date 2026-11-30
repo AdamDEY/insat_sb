@@ -11,7 +11,7 @@ Work on one step at a time, in order. New ideas go in [Later](#later).
 | Screens still to build | 01, 08, 10 |
 | Real data | Profile, admin roles, events, registrations, tickets, open calls and applications, cached with React Query |
 | Still sample data | My activity and points (09, 16, 17) |
-| Database | The scan window migration is not applied; the others are applied and recorded |
+| Database | All migrations applied and recorded |
 | Access rule tests | `attendance.sql` passed; the other two files in `supabase/tests/` haven’t been run |
 
 Screen numbers refer to the table in `DESIGN.md`.
@@ -102,8 +102,8 @@ Needs a physical phone to test the camera.
 - [x] Ticket scanner with check-in and check-out (19): one real check-in and check-out recorded
 - [x] Live attendance list (20): untried with real people; no CSV export
 - [x] Apply `supabase/migrations/20261130140000_create_attendance.sql` and record it
-- [ ] Apply `supabase/migrations/20261130150000_limit_scan_window.sql` and record it (checked 30 Nov: the database doesn't have it yet)
-- [x] Run `supabase/tests/attendance.sql`: passed; run it again after the window change is in
+- [x] Apply `supabase/migrations/20261130150000_limit_scan_window.sql` and record it
+- [x] Run `supabase/tests/attendance.sql`: passed
 - [ ] Scan a real ticket on a physical phone (event "Scan test", 30 Nov, 14:15–16:15)
 
 **Done when:** scanning a ticket on a real phone records attendance.
