@@ -18,6 +18,7 @@ export const STATUSES: Record<Status, StatusStyle> = {
   shortlisted: { label: 'Shortlisted', ...INFO },
   closed: { label: 'Closed', ...INFO },
   leftEarly: { label: 'Left early', ...INFO },
+  checkedOut: { label: 'Checked out', ...INFO },
   draft: { label: 'Draft', ...NEUTRAL },
   notSelected: { label: 'Not selected', ...NEUTRAL },
   declined: { label: 'Declined', ...NEUTRAL },

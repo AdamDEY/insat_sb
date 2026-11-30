@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { ScanLine } from 'lucide-react-native';
 import { useState } from 'react';
 
 import { AdminFormScreen } from '@/components/admin-form-screen';
@@ -80,6 +81,17 @@ export default function ManageEventScreen() {
               {event.confirmedCount} of {event.seats} seats taken
             </AppText>
             <AppText>{event.waitlistCount} on the waitlist</AppText>
+            {event.status === 'published' ? (
+              <AppButton
+                label="Attendance and scanner"
+                variant="outline"
+                size="md"
+                icon={ScanLine}
+                onPress={() =>
+                  router.push({ pathname: '/admin/attendance/[id]', params: { id: event.id } })
+                }
+              />
+            ) : null}
           </FormSection>
         </>
       ) : null}

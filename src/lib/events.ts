@@ -7,6 +7,9 @@ import type { FeaturedEvent } from '@/types/feed';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const MAX_SEATS = 5000;
+/** How long before the start, and after the end, tickets can be scanned. */
+export const SCAN_MARGIN_MINUTES = 30;
+const MINUTE_MS = 60_000;
 
 /** Turns a database row, plus the member's own registration, into what screens show. */
 export function toEventItem(row: EventRow, registration?: Registration): EventItem {
@@ -52,6 +55,38 @@ export function getTicketStatus(event: EventItem) {
   if (event.status === 'cancelled') return 'cancelled';
 
   return event.isWaitlisted ? 'waitlisted' : 'confirmed';
+}
+
+/** When scanning opens and closes. The database enforces the same window. */
+export function getScanWindow(event: EventItem) {
+  const margin = SCAN_MARGIN_MINUTES * MINUTE_MS;
+
+  return {
+    opens: new Date(toDateTime(event.startsAt, event.time.slice(0, 5)).getTime() - margin),
+    closes: new Date(toDateTime(event.endsOn, event.time.slice(-5)).getTime() + margin),
+  };
+}
+
+/** Whether tickets can be scanned: a published event, inside its window. */
+export function isScanOpen(event: EventItem, now = new Date()) {
+  if (event.status !== 'published') return false;
+
+  const { opens, closes } = getScanWindow(event);
+
+  return now >= opens && now <= closes;
+}
+
+/** Why the scanner is closed. */
+export function getScanClosedMessage(event: EventItem, now = new Date()) {
+  if (event.status !== 'published') return 'Only a published event can be scanned.';
+
+  const { opens, closes } = getScanWindow(event);
+
+  if (now > closes) return 'Scanning has closed for this event.';
+
+  const time = opens.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+  return `Scanning opens at ${time} on ${formatShortDate(toIsoDate(opens))}.`;
 }
 
 /** What the featured card at the top of Home shows. */
