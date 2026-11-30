@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { getPointsInfo } from '@/lib/points';
 import type { ActivitySummary } from '@/types/activity';
 
 type ScoreCardProps = {
@@ -9,7 +10,7 @@ type ScoreCardProps = {
   onRankPress?: () => void;
 };
 
-/** The member's activity score, with their TSYP position beside it. */
+/** The member's activity score, with their TSYP position beside it once there is one. */
 export function ScoreCard({ summary, onRankPress }: ScoreCardProps) {
   const { score, scoreThisMonth, rank, rankedMembers } = summary;
 
@@ -23,26 +24,28 @@ export function ScoreCard({ summary, onRankPress }: ScoreCardProps) {
           {score}
         </AppText>
         <AppText variant="meta" className="mt-2 text-brand-tint">
-          +{scoreThisMonth} this month
+          {getPointsInfo(scoreThisMonth).label} this month
         </AppText>
       </View>
-      <Pressable
-        accessible
-        disabled={!onRankPress}
-        onPress={onRankPress}
-        accessibilityRole={onRankPress ? 'button' : undefined}
-        className="items-end rounded-button bg-accent-pressed px-3 py-2.5">
-        <AppText variant="nav" className="font-semibold text-on-navy-secondary">
-          TSYP ranking
-        </AppText>
-        <AppText variant="titleM" className="mt-0.5 text-on-navy">
-          #{rank}
-        </AppText>
-        <AppText variant="nav" className="text-on-navy-secondary">
-          of {rankedMembers}
-          {onRankPress ? ' · view' : ''}
-        </AppText>
-      </Pressable>
+      {rank === undefined ? null : (
+        <Pressable
+          accessible
+          disabled={!onRankPress}
+          onPress={onRankPress}
+          accessibilityRole={onRankPress ? 'button' : undefined}
+          className="items-end rounded-button bg-accent-pressed px-3 py-2.5">
+          <AppText variant="nav" className="font-semibold text-on-navy-secondary">
+            TSYP ranking
+          </AppText>
+          <AppText variant="titleM" className="mt-0.5 text-on-navy">
+            #{rank}
+          </AppText>
+          <AppText variant="nav" className="text-on-navy-secondary">
+            of {rankedMembers}
+            {onRankPress ? ' · view' : ''}
+          </AppText>
+        </Pressable>
+      )}
     </View>
   );
 }

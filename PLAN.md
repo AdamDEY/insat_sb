@@ -2,7 +2,7 @@
 
 Work on one step at a time, in order. New ideas go in [Later](#later).
 
-**Current step: 5. Attendance**
+**Current step: 6. Points** (step 5 still needs the airplane mode test)
 
 ## Status on 2026-11-30
 
@@ -10,9 +10,9 @@ Work on one step at a time, in order. New ideas go in [Later](#later).
 |---|---|
 | Screens still to build | 01, 08, 10 |
 | Real data | Profile, admin roles, events, registrations, tickets, open calls and applications, cached with React Query |
-| Still sample data | My activity and points (09, 16, 17) |
+| Still sample data | Contribution points and the audit log (16, 17) |
 | Database | All migrations applied and recorded |
-| Access rule tests | `attendance.sql` passed; the other two files in `supabase/tests/` haven’t been run |
+| Access rule tests | `attendance.sql` and `points.sql` passed; the other two files in `supabase/tests/` haven’t been run |
 
 Screen numbers refer to the table in `DESIGN.md`.
 
@@ -104,7 +104,7 @@ Needs a physical phone to test the camera.
 - [x] Apply `supabase/migrations/20261130140000_create_attendance.sql` and record it
 - [x] Apply `supabase/migrations/20261130150000_limit_scan_window.sql` and record it
 - [x] Run `supabase/tests/attendance.sql`: passed
-- [ ] Scan a real ticket on a physical phone (event "Scan test", 30 Nov, 14:15–16:15)
+- [x] Scan a real ticket (event "Scan test", 30 Nov): works
 
 **Done when:** scanning a ticket on a real phone records attendance.
 
@@ -112,9 +112,15 @@ Needs a physical phone to test the camera.
 
 Rules are in `DESIGN.md`, section 10.
 
-- [ ] Points from attendance scans
-- [ ] Manual contribution points
-- [ ] Audit log and activity history
+- [x] Decide (attendance): an event counts once its scanning closes; no check-out earns and costs nothing; events over several days are measured start to end; a no-show or a cancellation under 24 hours ahead costs 5; the waitlist is never penalised
+- [x] Points from attendance scans and the activity screen (09): code written, untried with real data
+- [x] Apply `supabase/migrations/20261130160000_attendance_points.sql`
+- [x] Record it in the migration history
+- [x] Run `supabase/tests/points.sql`: passed
+- [ ] Decide: who adds contribution points, since the app has no secretary role
+- [ ] Manual contribution points (16)
+- [ ] Audit log (17)
+- [ ] Position points per semester
 
 **Done when:** every point shows where it came from.
 
