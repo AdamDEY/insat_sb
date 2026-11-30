@@ -12,6 +12,9 @@ const MESSAGES: Record<string, string> = {
     'Someone you picked already has this award for that event or day. Nothing was added.',
   members_required: 'Pick between 1 and 100 members.',
   invalid_rule: 'Choose what they did.',
+  invalid_subunit: 'Choose the subunit for this position.',
+  position_taken:
+    'Someone you picked already has a position in that subunit this semester. Nothing was added.',
   already_revoked: 'This award was already revoked.',
   revoke_expired: 'Awards can only be revoked within 7 days.',
   reason_required: 'Write why you’re revoking it.',

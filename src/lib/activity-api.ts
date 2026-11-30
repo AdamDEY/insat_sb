@@ -1,6 +1,6 @@
 import { getDb } from '@/lib/db';
 import type { AwardRecord, PointsOutcome, PointsRecord } from '@/types/activity';
-import type { ContributionRuleId } from '@/types/points';
+import type { AwardRuleId } from '@/types/points';
 import type { SubunitId } from '@/types/subunit';
 
 type PointsRow = {
@@ -18,7 +18,8 @@ type PointsRow = {
 
 type AwardRow = {
   id: string;
-  rule_id: ContributionRuleId;
+  rule_id: AwardRuleId;
+  semester: string | null;
   points: number;
   host_id: SubunitId;
   note: string;
@@ -46,6 +47,7 @@ function toAward(row: AwardRow): AwardRecord {
   return {
     id: row.id,
     ruleId: row.rule_id,
+    semester: row.semester,
     points: row.points,
     hostId: row.host_id,
     eventTitle: row.events?.title ?? null,
@@ -66,7 +68,7 @@ export async function fetchMyPoints(): Promise<{
     // Admins can read other people's rows, so ask for our own.
     client
       .from('point_awards')
-      .select('id, rule_id, points, host_id, note, awarded_on, revoke_reason, events(title)')
+      .select('id, rule_id, points, host_id, note, awarded_on, revoke_reason, semester, events(title)')
       .eq('user_id', userId)
       .order('awarded_at', { ascending: false }),
   ]);

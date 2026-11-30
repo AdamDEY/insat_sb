@@ -2,6 +2,7 @@ import { POINTS_RULES } from '@/data/points-rules';
 import { SUBUNITS } from '@/data/subunits';
 import { formatStay } from '@/lib/attendance';
 import { toIsoDate } from '@/lib/date';
+import { formatSemester, SEASON_START_MONTH } from '@/lib/points';
 import type {
   ActivityEntry,
   ActivityStat,
@@ -12,14 +13,12 @@ import type {
 } from '@/types/activity';
 import type { SubunitId } from '@/types/subunit';
 
-/** A season starts on 1 September, as `Date` numbers months. */
-const SEASON_START_MONTH = 8;
 const HOUR_MINUTES = 60;
 
 function getSeason(now: Date) {
   const year = now.getFullYear() - (now.getMonth() < SEASON_START_MONTH ? 1 : 0);
 
-  return { label: `Sep ${year} – Jun ${year + 1}`, startsOn: `${year}-09-01` };
+  return { label: `Aug ${year} – Jul ${year + 1}`, startsOn: `${year}-08-01` };
 }
 
 function wasThere(record: PointsRecord) {
@@ -38,15 +37,16 @@ function describeAward(award: AwardRecord): ActivityEntry {
   const rule = POINTS_RULES.find((item) => item.id === award.ruleId);
   const event = award.eventTitle ? ` · ${award.eventTitle}` : '';
   const note = award.note ? ` · ${award.note}` : '';
-  const entry = { id: award.id, title: `${rule?.label ?? 'Contribution'}${event}` };
+  const host = SUBUNITS[award.hostId].name;
+  const where = award.semester ? ` · ${host}` : event;
+  const entry = { id: award.id, title: `${rule?.label ?? 'Points'}${where}` };
+  const source = award.semester
+    ? `Position · ${formatSemester(award.semester)}`
+    : `Contribution · added by ${host} admin`;
 
   return award.revokeReason
     ? { ...entry, points: 0, detail: `Revoked: ${award.revokeReason}`, isShortfall: true }
-    : {
-        ...entry,
-        points: award.points,
-        detail: `Contribution · added by ${SUBUNITS[award.hostId].name} admin${note}`,
-      };
+    : { ...entry, points: award.points, detail: `${source}${note}` };
 }
 
 /** Why an event gave, cost or didn't change points. */

@@ -24,6 +24,7 @@ export const POINTS_RULES: readonly PointsRule[] = [
 export const SAFEGUARDS: readonly string[] = [
   'One award per member, per event, per category; without an event, once a day',
   'Admins award for their own subunit, the SB board admin for any',
+  'Positions are given by the SB board admin: one per member, per subunit, per semester',
   'Nobody awards points to themselves',
   'Any award can be revoked within 7 days, with a written reason',
   'Every change is in the log below and visible to the member',

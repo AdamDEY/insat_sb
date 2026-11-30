@@ -1,10 +1,12 @@
 import { POINTS_RULES } from '@/data/points-rules';
+import { SUBUNITS } from '@/data/subunits';
 import { getDb } from '@/lib/db';
 import { toIsoDate } from '@/lib/date';
 import { formatShortDate } from '@/lib/events';
-import { getPointsInfo } from '@/lib/points';
+import { formatSemester, getPointsInfo, isPositionRule } from '@/lib/points';
 import type { Member } from '@/types/member';
-import type { AuditEntry, AwardDraft, ContributionRuleId } from '@/types/points';
+import type { AuditEntry, AwardDraft, AwardRuleId } from '@/types/points';
+import type { SubunitId } from '@/types/subunit';
 
 type MemberRow = {
   user_id: string;
@@ -17,7 +19,9 @@ type MemberRow = {
 
 type LogRow = {
   id: string;
-  rule_id: ContributionRuleId;
+  rule_id: AwardRuleId;
+  host_id: SubunitId;
+  semester: string | null;
   points: number;
   member_name: string;
   event_title: string | null;
@@ -61,12 +65,11 @@ export async function searchMembers(search: string, eventId?: string): Promise<M
 
 export async function awardPoints(draft: AwardDraft) {
   const { client } = await getDb();
-  const { error } = await client.rpc('award_points', {
-    member_ids: draft.memberIds,
-    rule: draft.ruleId,
-    target_event: draft.eventId ?? null,
-    note: draft.note,
-  });
+  const common = { member_ids: draft.memberIds, rule: draft.ruleId, note: draft.note };
+  const { error } =
+    'subunitId' in draft
+      ? await client.rpc('award_position', { ...common, subunit: draft.subunitId })
+      : await client.rpc('award_points', { ...common, target_event: draft.eventId ?? null });
   if (error) throw error;
 }
 
@@ -84,7 +87,12 @@ export async function fetchPointsLog(): Promise<AuditEntry[]> {
 
   return (data as LogRow[]).map((row) => {
     const rule = POINTS_RULES.find((item) => item.id === row.rule_id);
-    const parts = [rule?.label, row.member_name, row.event_title];
+    // A position names its subunit and semester where other awards name their event.
+    const context =
+      isPositionRule(row.rule_id) && row.semester
+        ? [SUBUNITS[row.host_id].name, formatSemester(row.semester)]
+        : [row.event_title];
+    const parts = [rule?.label, row.member_name, ...context];
 
     return {
       id: row.id,
