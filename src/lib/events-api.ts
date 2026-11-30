@@ -6,6 +6,10 @@ import type { SubunitId } from '@/types/subunit';
 
 type RegistrationRow = { event_id: string; status: RegistrationStatus; ticket_code: string };
 
+function toRegistration(row: RegistrationRow): Registration {
+  return { status: row.status, ticketCode: row.ticket_code };
+}
+
 async function fetchMyRegistrations() {
   const { client, userId } = await getDb();
   // Admins can read other people's rows, so ask for our own.
@@ -15,11 +19,8 @@ async function fetchMyRegistrations() {
     .eq('user_id', userId);
   if (error) throw error;
 
-  return new Map<string, Registration>(
-    (data as RegistrationRow[]).map((row) => [
-      row.event_id,
-      { status: row.status, ticketCode: row.ticket_code },
-    ]),
+  return new Map(
+    (data as RegistrationRow[]).map((row) => [row.event_id, toRegistration(row)]),
   );
 }
 
@@ -37,9 +38,22 @@ export async function fetchEvents() {
 
 /** `null` when the event doesn't exist or isn't visible to this account. */
 export async function fetchEvent(id: string) {
-  const events = await fetchEvents();
+  const { client, userId } = await getDb();
+  const [event, mine] = await Promise.all([
+    client.from('events').select('*').eq('id', id).maybeSingle<EventRow>(),
+    client
+      .from('registrations')
+      .select('event_id, status, ticket_code')
+      .eq('user_id', userId)
+      .eq('event_id', id)
+      .maybeSingle<RegistrationRow>(),
+  ]);
+  if (event.error) throw event.error;
+  if (mine.error) throw mine.error;
 
-  return events.find((event) => event.id === id) ?? null;
+  return event.data
+    ? toEventItem(event.data, mine.data ? toRegistration(mine.data) : undefined)
+    : null;
 }
 
 export async function registerForEvent(id: string) {

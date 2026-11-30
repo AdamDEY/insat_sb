@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,22 +14,19 @@ import { SubunitFilter } from '@/components/subunit-filter';
 import { UnderlineTabs } from '@/components/underline-tabs';
 import { FEED_KIND_OPTIONS } from '@/data/home-feed';
 import { SUBUNITS } from '@/data/subunits';
-import { useAsyncData } from '@/hooks/useAsyncData';
-import { useLiveRefresh } from '@/hooks/useLiveRefresh';
+import { useCalls } from '@/hooks/useCalls';
+import { useEvents } from '@/hooks/useEvents';
 import { useNow } from '@/hooks/useNow';
 import { useProfile } from '@/hooks/useProfile';
 import { getCallMeta, isCallOpen } from '@/lib/calls';
-import { fetchCalls } from '@/lib/calls-api';
 import { formatLongDate } from '@/lib/date';
 import { isUpcoming, toFeaturedEvent } from '@/lib/events';
-import { fetchEvents } from '@/lib/events-api';
 import { matchesFeed } from '@/lib/feed';
 import type { FeedFilters } from '@/types/feed';
 
 // The design reserves 56 above the header on a 390×844 frame.
 const MIN_TOP_INSET = 56;
 const TOP_GAP = 8;
-const LIVE_TABLES = ['events', 'open_calls'] as const;
 
 /** Screen 04 of the design. Notifications aren't built yet. */
 export default function HomeScreen() {
@@ -38,22 +35,19 @@ export default function HomeScreen() {
   const [filters, setFilters] = useState<FeedFilters>({ subunit: 'all', kind: 'all', query: '' });
   const setFilter = <K extends keyof FeedFilters>(key: K, value: FeedFilters[K]) =>
     setFilters((current) => ({ ...current, [key]: value }));
-  const load = useCallback(async () => {
-    const [events, calls] = await Promise.all([fetchEvents(), fetchCalls()]);
-
-    return { events, calls: calls.filter((call) => isCallOpen(call)) };
-  }, []);
-  const { data, hasFailed, reload } = useAsyncData(load);
-  useLiveRefresh(LIVE_TABLES, reload);
+  const events = useEvents();
+  const openCalls = useCalls();
+  const isLoaded = events.data !== undefined && openCalls.data !== undefined;
 
   const now = useNow();
 
   const matching =
-    data?.events.filter((event) => isUpcoming(event, now) && matchesFeed(event, filters)) ?? [];
+    events.data?.filter((event) => isUpcoming(event, now) && matchesFeed(event, filters)) ?? [];
   // The next hackathon is promoted above the list.
   const featured = matching.find((event) => event.kind === 'hackathon');
   const items = matching.filter((event) => event !== featured);
-  const calls = data?.calls.filter((call) => matchesFeed(call, filters)) ?? [];
+  const calls =
+    openCalls.data?.filter((call) => isCallOpen(call) && matchesFeed(call, filters)) ?? [];
   const listTitle =
     filters.subunit === 'all'
       ? 'Coming up across the branch'
@@ -103,7 +97,14 @@ export default function HomeScreen() {
 
         <View className="px-gutter pb-6">
           <View className="mt-4.5 gap-3">
-            <DataState isLoading={!data} hasFailed={hasFailed} onRetry={reload} />
+            <DataState
+              isLoading={!isLoaded}
+              hasFailed={events.isError || openCalls.isError}
+              onRetry={() => {
+                void events.refetch();
+                void openCalls.refetch();
+              }}
+            />
             {featured ? (
               <FeaturedEventCard
                 event={toFeaturedEvent(featured)}
@@ -132,7 +133,7 @@ export default function HomeScreen() {
             {items.map((event) => (
               <EventCard key={event.id} event={event} onPress={() => openEvent(event.id)} />
             ))}
-            {data && items.length === 0 && !featured ? (
+            {isLoaded && items.length === 0 && !featured ? (
               <View className="rounded-card border border-dashed border-border-input px-5 py-7">
                 <AppText className="text-center">Nothing here yet for this filter.</AppText>
               </View>

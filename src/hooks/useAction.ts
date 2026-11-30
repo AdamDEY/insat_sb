@@ -1,28 +1,34 @@
-import { useState } from 'react';
+import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query';
 
 import { getFailureMessage } from '@/lib/failures';
 
-/** Runs one change at a time and keeps the message to show if it fails. */
-export function useAction() {
-  const [isBusy, setIsBusy] = useState(false);
-  const [failure, setFailure] = useState<string>();
+/**
+ * Runs one change and keeps the message to show if it fails. `affects` lists the cached data
+ * the change makes out of date; it's fetched again before `run` resolves.
+ */
+export function useAction(
+  affects: readonly QueryKey[],
+  toMessage: (error: unknown) => string = getFailureMessage,
+) {
+  const queryClient = useQueryClient();
+  const { mutateAsync, isPending, error } = useMutation({
+    mutationFn: (action: () => Promise<void>) => action(),
+    // Also after a failure: the refusal may mean the screen was showing something old.
+    onSettled: () =>
+      Promise.all(affects.map((queryKey) => queryClient.invalidateQueries({ queryKey }))),
+  });
 
   /** Resolves to `true` when the change went through. */
   async function run(action: () => Promise<void>) {
-    if (isBusy) return false;
+    if (isPending) return false;
 
-    setIsBusy(true);
-    setFailure(undefined);
     try {
-      await action();
+      await mutateAsync(action);
       return true;
-    } catch (error) {
-      setFailure(getFailureMessage(error));
+    } catch {
       return false;
-    } finally {
-      setIsBusy(false);
     }
   }
 
-  return { run, isBusy, failure };
+  return { run, isBusy: isPending, failure: error ? toMessage(error) : undefined };
 }

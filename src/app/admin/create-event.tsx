@@ -24,6 +24,7 @@ import { useAdminHost } from '@/hooks/useAdminHost';
 import { useEventDraft } from '@/hooks/useEventDraft';
 import { getEventErrors } from '@/lib/events';
 import { createEvent } from '@/lib/events-api';
+import { queryKeys } from '@/lib/query-keys';
 import { getPointsInfo } from '@/lib/points';
 import type { EventStatus } from '@/types/event';
 
@@ -31,7 +32,7 @@ import type { EventStatus } from '@/types/event';
 export default function CreateEventScreen() {
   const { hostId, hostLabel } = useAdminHost();
   const { draft, setField } = useEventDraft(EMPTY_EVENT);
-  const { run, isBusy, failure } = useAction();
+  const { run, isBusy, failure } = useAction([queryKeys.events]);
   const [showsErrors, setShowsErrors] = useState(false);
   const errors = showsErrors ? getEventErrors(draft) : {};
   const kindLabel = EVENT_KINDS.find((kind) => kind.value === draft.kind)?.label ?? '';

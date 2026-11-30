@@ -32,16 +32,11 @@ type ApplicantRow = {
   email: string;
 };
 
-/** Every call, the nearest deadline first. */
-export async function fetchCalls(): Promise<OpenCall[]> {
-  const { client } = await getDb();
-  const { data, error } = await client
-    .from('open_calls')
-    .select('id, host_id, title, description, apply_by, status, call_positions(id, title, seats, sort_order)')
-    .order('apply_by');
-  if (error) throw error;
+const CALL_COLUMNS =
+  'id, host_id, title, description, apply_by, status, call_positions(id, title, seats, sort_order)';
 
-  return (data as unknown as CallRow[]).map((row) => ({
+function toOpenCall(row: CallRow): OpenCall {
+  return {
     id: row.id,
     hostId: row.host_id,
     title: row.title,
@@ -49,7 +44,19 @@ export async function fetchCalls(): Promise<OpenCall[]> {
     applyBy: row.apply_by,
     status: row.status,
     positions: [...row.call_positions].sort((a, b) => a.sort_order - b.sort_order),
-  }));
+  };
+}
+
+/** Every call, the nearest deadline first. */
+export async function fetchCalls(): Promise<OpenCall[]> {
+  const { client } = await getDb();
+  const { data, error } = await client
+    .from('open_calls')
+    .select(CALL_COLUMNS)
+    .order('apply_by');
+  if (error) throw error;
+
+  return (data as unknown as CallRow[]).map(toOpenCall);
 }
 
 export async function fetchMyApplications(): Promise<MyApplication[]> {
@@ -71,14 +78,17 @@ export async function fetchMyApplications(): Promise<MyApplication[]> {
   }));
 }
 
-/** One call with this member's applications to it. */
+/** `null` when the call doesn't exist. */
 export async function fetchCall(id: string) {
-  const [calls, applications] = await Promise.all([fetchCalls(), fetchMyApplications()]);
+  const { client } = await getDb();
+  const { data, error } = await client
+    .from('open_calls')
+    .select(CALL_COLUMNS)
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw error;
 
-  return {
-    call: calls.find((call) => call.id === id) ?? null,
-    applications: applications.filter((application) => application.callId === id),
-  };
+  return data ? toOpenCall(data as unknown as CallRow) : null;
 }
 
 export async function applyToCall(id: string, positionIds: readonly string[], motivation: string) {

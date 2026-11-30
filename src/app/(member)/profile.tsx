@@ -11,9 +11,8 @@ import { ProfileMenu } from '@/components/profile-menu';
 import { Screen } from '@/components/screen';
 import { SectionHeading } from '@/components/section-heading';
 import { useAdminRole } from '@/hooks/useAdminRole';
-import { useAsyncData } from '@/hooks/useAsyncData';
+import { useMyApplications } from '@/hooks/useMyApplications';
 import { useProfile } from '@/hooks/useProfile';
-import { fetchMyApplications } from '@/lib/calls-api';
 import { supabase } from '@/lib/supabase';
 
 /** Screen 11 of the design. Badges and certificates return once they have data. */
@@ -22,7 +21,7 @@ export default function ProfileScreen() {
   const { subunitId: adminSubunitId, refresh: refreshAdminRole } = useAdminRole();
   // Picks up access given or removed since the app opened.
   useFocusEffect(refreshAdminRole);
-  const { data: applications } = useAsyncData(fetchMyApplications);
+  const { data: applications } = useMyApplications();
   // Not saved yet: there's no ranking to hide a name from.
   const [showsName, setShowsName] = useState(true);
 

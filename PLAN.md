@@ -2,9 +2,9 @@
 
 Work on one step at a time, in order. New ideas go in [Later](#later).
 
-**Current step: finish Home live updates, then add React Query**
+**Current step: data cache with React Query**
 
-- The code is merged into `main`, and Supabase's migration history lists all three migrations.
+- The code is merged into `main`, and Supabase's migration history lists all five migrations.
 - Neither file in `supabase/tests/` has been run.
 
 ## Status on 2026-11-29
@@ -85,17 +85,18 @@ Steps 1–6 make a usable first version. Steps 7–9 can wait if there is a dead
 
 ### [ ] Next: data cache with React Query (before step 5)
 
-Start on its own branch, after Home live updates are tested.
+On branch `feature/react-query`.
 
 - [x] Home live updates: code merged and migration applied
 - [x] Ended events leave Home, and the database refuses registration for them
-- [ ] Check that a new event appears on another simulator's Home without a relaunch
-- [ ] Add TanStack Query with one shared cache, cleared on sign out
-- [ ] Replace `useAsyncData`, `useAction` and the other custom loading hooks
-- [ ] Load one event or call by its id instead of fetching all of them
-- [ ] Live updates mark cached data as out of date
-- [ ] Refetch when the app returns to the foreground
-- [ ] Decide: save data on the phone so tickets show offline
+- [x] Check that a new event appears on another simulator's Home without a relaunch
+- [x] Add TanStack Query with one shared cache, cleared on sign out
+- [x] Replace `useAsyncData`, `useAction` and the other custom loading hooks
+- [x] Load one event or call by its id instead of fetching all of them
+- [x] Live updates mark cached data as out of date
+- [x] Refetch when the app returns to the foreground
+- [ ] Check in the Simulator: open calls and applications, publishing, and switching accounts
+- [ ] Decide with step 5: save data on the phone so tickets show offline
 
 **Done when:** moving between screens shows data at once, and changes still appear without restarting the app.
 

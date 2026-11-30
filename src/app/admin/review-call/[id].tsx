@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import { AdminFormScreen } from '@/components/admin-form-screen';
 import { AppButton } from '@/components/app-button';
@@ -10,9 +10,11 @@ import { DataState } from '@/components/data-state';
 import { FailureBanner } from '@/components/failure-banner';
 import { UnderlineTabs } from '@/components/underline-tabs';
 import { useAction } from '@/hooks/useAction';
-import { useAsyncData } from '@/hooks/useAsyncData';
+import { useApplicants } from '@/hooks/useApplicants';
+import { useCall } from '@/hooks/useCall';
 import { getCallMeta, isCallOpen } from '@/lib/calls';
-import { closeCall, fetchApplicants, fetchCall, setApplicationStatus } from '@/lib/calls-api';
+import { closeCall, setApplicationStatus } from '@/lib/calls-api';
+import { queryKeys } from '@/lib/query-keys';
 import type { ApplicationStatus } from '@/types/call';
 
 const TABS: readonly { value: ApplicationStatus | 'all'; label: string }[] = [
@@ -26,17 +28,16 @@ const TABS: readonly { value: ApplicationStatus | 'all'; label: string }[] = [
 /** Screen 25 of the design: the applicants of one call. */
 export default function ReviewCallScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const load = useCallback(async () => {
-    const [{ call }, applicants] = await Promise.all([fetchCall(id), fetchApplicants(id)]);
-
-    return { call, applicants };
-  }, [id]);
-  const { data, hasFailed, reload } = useAsyncData(load);
-  const { run, isBusy, failure } = useAction();
+  const { data: call, isError, refetch } = useCall(id);
+  const applicants = useApplicants(id);
+  const { run, isBusy, failure } = useAction([
+    queryKeys.calls,
+    queryKeys.applicants(id),
+    queryKeys.applications,
+  ]);
   const [tab, setTab] = useState<ApplicationStatus | 'all'>('all');
   const [isConfirmingClose, setIsConfirmingClose] = useState(false);
-  const call = data?.call;
-  const shown = data?.applicants.filter((item) => tab === 'all' || item.status === tab) ?? [];
+  const shown = applicants.data?.filter((item) => tab === 'all' || item.status === tab) ?? [];
 
   return (
     <AdminFormScreen
@@ -52,10 +53,17 @@ export default function ReviewCallScreen() {
           onPress={() => setIsConfirmingClose(true)}
         />
       }>
-      <DataState isLoading={!data} hasFailed={hasFailed} onRetry={reload} />
+      <DataState
+        isLoading={call === undefined || !applicants.data}
+        hasFailed={isError || applicants.isError}
+        onRetry={() => {
+          void refetch();
+          void applicants.refetch();
+        }}
+      />
       <UnderlineTabs options={TABS} value={tab} onChange={setTab} />
       <FailureBanner message={failure} />
-      {data && shown.length === 0 ? <AppText>No applications here yet.</AppText> : null}
+      {applicants.data && shown.length === 0 ? <AppText>No applications here yet.</AppText> : null}
       {shown.map((applicant) => (
         <ApplicantCard
           key={applicant.id}
@@ -64,9 +72,7 @@ export default function ReviewCallScreen() {
             call?.positions.find((position) => position.id === applicant.positionId)?.title ?? ''
           }
           isBusy={isBusy}
-          onDecide={async (status) => {
-            if (await run(() => setApplicationStatus(applicant.id, status))) reload();
-          }}
+          onDecide={(status) => void run(() => setApplicationStatus(applicant.id, status))}
         />
       ))}
       <ConfirmDialog
@@ -78,7 +84,7 @@ export default function ReviewCallScreen() {
         onCancel={() => setIsConfirmingClose(false)}
         onConfirm={async () => {
           setIsConfirmingClose(false);
-          if (await run(() => closeCall(id))) reload();
+          await run(() => closeCall(id));
         }}
       />
     </AdminFormScreen>
