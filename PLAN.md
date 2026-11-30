@@ -2,24 +2,17 @@
 
 Work on one step at a time, in order. New ideas go in [Later](#later).
 
-**Current step: data cache with React Query**
+**Current step: 5. Attendance**
 
-- The code is merged into `main`, and Supabase's migration history lists all five migrations.
-- Neither file in `supabase/tests/` has been run.
-
-## Status on 2026-11-29
-
-Checked in the code and the database; the app wasn't run.
+## Status on 2026-11-30
 
 | Area | Status |
 |---|---|
-| Design system and shared components | Done |
-| Screens 02–05, 09, 11, 14–18 | UI built, mostly on sample data |
-| Screens 01, 06–08, 10, 19–25 | Not started |
-| Tickets tab and admin Events tab | Placeholders |
-| Supabase | Sign up, sign in, sign out |
-| Database | One table, `profiles` |
-| Admin access | Open to any signed-in user through a temporary button on Profile |
+| Screens still to build | 01, 07 (QR and barcode), 08, 10, 19, 20 |
+| Real data | Profile, admin roles, events, registrations, tickets, open calls and applications, cached with React Query |
+| Still sample data | My activity and points (09, 16, 17) |
+| Database | All migrations applied and recorded |
+| Access rule tests | Neither file in `supabase/tests/` has been run |
 
 Screen numbers refer to the table in `DESIGN.md`.
 
@@ -55,7 +48,7 @@ Steps 1–6 make a usable first version. Steps 7–9 can wait if there is a dead
   - Assumed, to confirm: one admin per subunit, one role per person, only the branch admin gives or removes access, and a subunit admin manages only their subunit
 - [x] Store roles per subunit, enforced by row level security
 - [ ] Run `supabase/tests/admin_roles.sql` (not run yet)
-- [ ] Try giving and removing access with a second account
+- [x] Try giving and removing access with a second account
 - [x] Make one account the first admin
 - [x] Guard the admin routes; "Open admin side" now shows only to admins
 - [x] Connect Team and admin access (the branch admin sees the admin list)
@@ -83,9 +76,7 @@ Steps 1–6 make a usable first version. Steps 7–9 can wait if there is a dead
 
 **Done when:** a member registers and gets a ticket.
 
-### [ ] Next: data cache with React Query (before step 5)
-
-On branch `feature/react-query`.
+### [x] Data cache with React Query
 
 - [x] Home live updates: code merged and migration applied
 - [x] Ended events leave Home, and the database refuses registration for them
@@ -95,8 +86,7 @@ On branch `feature/react-query`.
 - [x] Load one event or call by its id instead of fetching all of them
 - [x] Live updates mark cached data as out of date
 - [x] Refetch when the app returns to the foreground
-- [ ] Check in the Simulator: open calls and applications, publishing, and switching accounts
-- [ ] Decide with step 5: save data on the phone so tickets show offline
+- [x] Check in the Simulator: open calls and applications, publishing, and switching accounts
 
 **Done when:** moving between screens shows data at once, and changes still appear without restarting the app.
 
@@ -104,6 +94,7 @@ On branch `feature/react-query`.
 
 Needs a physical phone to test the camera.
 
+- [ ] Decide: save data on the phone so tickets show offline
 - [ ] Ticket scanner with check-in and check-out
 - [ ] Live attendance list
 
@@ -126,7 +117,7 @@ Rules are in `DESIGN.md`, section 10.
 
 **Done when:** the order matches the rules in `DESIGN.md`.
 
-### [ ] 8. Open calls (21–25)
+### [x] 8. Open calls (21–25)
 
 - [x] Admins publish a call with positions (tried); closing is untried
 - [x] Members apply to several positions (tried); withdrawing is untried
@@ -151,11 +142,11 @@ Rules are in `DESIGN.md`, section 10.
 
 ## Needed from you
 
-- Step 2: try giving and removing access, and confirm the assumed rules.
+- Step 2: confirm the assumed admin rules, and run the access tests.
 - Any new screen: the design canvas link.
 - Step 5: a physical phone.
 
 ## Later
 
-- Home still greets a sample name and shows a sample notification count.
+- The notification bell on Home does nothing yet.
 - Profile: "+ Edit", "Notification preferences" and "Download my attendance data" do nothing, and "Show my name in rankings" isn't saved.
