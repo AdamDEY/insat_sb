@@ -20,7 +20,7 @@ import { SUBUNITS } from '@/data/subunits';
 import { useAction } from '@/hooks/useAction';
 import { useEvent } from '@/hooks/useEvent';
 import { getDateParts } from '@/lib/date';
-import { formatShortDate, getRegistrationInfo } from '@/lib/events';
+import { formatShortDate, getRegistrationInfo, isLateCancellation } from '@/lib/events';
 import { cancelRegistration, registerForEvent } from '@/lib/events-api';
 import { queryKeys } from '@/lib/query-keys';
 
@@ -147,7 +147,11 @@ export default function EventDetailsScreen() {
       <ConfirmDialog
         isOpen={isConfirmingCancel}
         title="Cancel your registration?"
-        message="Your seat goes to the next person. Registering again puts you at the back of the line."
+        message={
+          isLateCancellation(event)
+            ? 'The event starts in less than 24 hours, so cancelling counts as a no-show (−5 points), unless your seat came from the waitlist within that time.'
+            : 'Your seat goes to the next person. Registering again puts you at the back of the line.'
+        }
         confirmLabel="Cancel registration"
         dismissLabel="Keep my seat"
         onCancel={() => setIsConfirmingCancel(false)}

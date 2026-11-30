@@ -14,7 +14,7 @@ export type Visit = {
   checkedIn: string | null;
   checkedOut: string | null;
   stayedMinutes: number | null;
-  /** Only measured for one-day workshops and trainings, once checked out. */
+  /** Measured once checked out, for everything but gatherings. */
   attendedPercent: number | null;
 };
 

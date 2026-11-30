@@ -13,6 +13,7 @@ function markOutOfDate() {
   void queryClient.invalidateQueries({ queryKey: queryKeys.tickets });
   void queryClient.invalidateQueries({ queryKey: queryKeys.calls });
   void queryClient.invalidateQueries({ queryKey: queryKeys.attendance });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.points });
 }
 
 /**

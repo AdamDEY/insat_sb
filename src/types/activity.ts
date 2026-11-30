@@ -4,9 +4,32 @@ export type ActivitySummary = {
   season: string;
   score: number;
   scoreThisMonth: number;
-  /** Position in the TSYP ranking, and how many members are ranked. */
-  rank: number;
-  rankedMembers: number;
+  /** Position in the TSYP ranking, and how many members are ranked. Missing until it exists. */
+  rank?: number;
+  rankedMembers?: number;
+};
+
+export type PointsOutcome =
+  | 'attended'
+  | 'left_early'
+  | 'no_check_out'
+  | 'no_show'
+  | 'late_cancel';
+
+/** What one event did to the member's score, as the database reports it. */
+export type PointsRecord = {
+  eventId: string;
+  title: string;
+  hostId: SubunitId;
+  /** ISO 8601, the event's last day. */
+  endsOn: string;
+  outcome: PointsOutcome;
+  points: number;
+  /** `HH:MM`. */
+  checkedIn: string | null;
+  checkedOut: string | null;
+  stayedMinutes: number | null;
+  attendedPercent: number | null;
 };
 
 export type ActivityStat = {

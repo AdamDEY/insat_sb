@@ -4,19 +4,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityHistory } from '@/components/activity-history';
 import { AppText } from '@/components/app-text';
 import { CompactStat } from '@/components/compact-stat';
+import { DataState } from '@/components/data-state';
 import { ScoreCard } from '@/components/score-card';
 import { Screen } from '@/components/screen';
 import { SubunitPointsCard } from '@/components/subunit-points-card';
-import {
-  ACTIVITY_HISTORY,
-  ACTIVITY_STATS,
-  ACTIVITY_SUMMARY,
-  SUBUNIT_POINTS,
-} from '@/data/activity';
+import { useMyPoints } from '@/hooks/useMyPoints';
+import { toActivity } from '@/lib/activity';
 
 /** Screen 09 of the design. The rank tile gets a destination when screen 10 exists. */
 export default function ActivityScreen() {
   const insets = useSafeAreaInsets();
+  const { data, isError, refetch } = useMyPoints();
+  // Worked out on each render, so the season and month follow the clock.
+  const activity = data ? toActivity(data) : undefined;
 
   return (
     <View className="flex-1">
@@ -26,26 +26,38 @@ export default function ActivityScreen() {
             My activity
           </AppText>
           <AppText variant="label" className="font-normal text-muted">
-            Season {ACTIVITY_SUMMARY.season} · only verified scans count
+            {activity ? `Season ${activity.summary.season} · only` : 'Only'} verified scans count
           </AppText>
         </View>
 
-        <ScoreCard summary={ACTIVITY_SUMMARY} />
+        <DataState isLoading={!activity} hasFailed={isError} onRetry={() => void refetch()} />
 
-        <View className="flex-row gap-2">
-          {ACTIVITY_STATS.map((stat) => (
-            <CompactStat key={stat.label} {...stat} />
-          ))}
-        </View>
+        {activity ? (
+          <>
+            <ScoreCard summary={activity.summary} />
 
-        <SubunitPointsCard rows={SUBUNIT_POINTS} />
+            <View className="flex-row gap-2">
+              {activity.stats.map((stat) => (
+                <CompactStat key={stat.label} {...stat} />
+              ))}
+            </View>
 
-        <View className="mt-1.5 gap-2">
-          <AppText variant="body" accessibilityRole="header" className="font-bold text-ink">
-            History
-          </AppText>
-          <ActivityHistory entries={ACTIVITY_HISTORY} />
-        </View>
+            {activity.subunits.length ? <SubunitPointsCard rows={activity.subunits} /> : null}
+
+            <View className="mt-1.5 gap-2">
+              <AppText variant="body" accessibilityRole="header" className="font-bold text-ink">
+                History
+              </AppText>
+              {activity.history.length ? (
+                <ActivityHistory entries={activity.history} />
+              ) : (
+                <AppText variant="meta">
+                  Nothing yet. An event counts once its scanning has closed.
+                </AppText>
+              )}
+            </View>
+          </>
+        ) : null}
       </Screen>
       {/* Keeps scrolled content out from under the status bar. */}
       <View

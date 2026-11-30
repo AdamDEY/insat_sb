@@ -14,5 +14,6 @@ export const queryKeys = {
   calls: ['calls'],
   call: (id: string) => ['calls', id] as const,
   applications: ['applications'],
+  points: ['points'],
   applicants: (callId: string) => ['applicants', callId] as const,
 } as const;

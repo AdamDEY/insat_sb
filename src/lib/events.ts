@@ -10,6 +10,8 @@ const MAX_SEATS = 5000;
 /** How long before the start, and after the end, tickets can be scanned. */
 export const SCAN_MARGIN_MINUTES = 30;
 const MINUTE_MS = 60_000;
+const HOUR_MS = 60 * MINUTE_MS;
+const LATE_CANCEL_HOURS = 24;
 
 /** Turns a database row, plus the member's own registration, into what screens show. */
 export function toEventItem(row: EventRow, registration?: Registration): EventItem {
@@ -87,6 +89,13 @@ export function getScanClosedMessage(event: EventItem, now = new Date()) {
   const time = opens.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
   return `Scanning opens at ${time} on ${formatShortDate(toIsoDate(opens))}.`;
+}
+
+/** Whether giving up the seat now counts as a no-show: confirmed, and under 24 hours ahead. */
+export function isLateCancellation(event: EventItem, now = new Date()) {
+  const start = toDateTime(event.startsAt, event.time.slice(0, 5)).getTime();
+
+  return Boolean(event.isRegistered) && now.getTime() > start - LATE_CANCEL_HOURS * HOUR_MS;
 }
 
 /** What the featured card at the top of Home shows. */
