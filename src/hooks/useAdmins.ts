@@ -1,72 +1,35 @@
-import { useCallback, useEffect, useState } from 'react';
-
+import { useAction } from '@/hooks/useAction';
+import { useScreenQuery } from '@/hooks/useScreenQuery';
 import { getGrantFailure } from '@/lib/admins';
-import { supabase, UNCONFIGURED_MESSAGE } from '@/lib/supabase';
+import { fetchAdmins, grantAdmin, removeAdmin } from '@/lib/admins-api';
+import { queryKeys } from '@/lib/query-keys';
 import type { SubunitId } from '@/types/subunit';
-import type { AdminRow } from '@/types/team';
+
+const AFFECTED = [queryKeys.admins, queryKeys.adminRoles];
+
+const toGrantMessage = (error: unknown) =>
+  getGrantFailure((error as { message?: string }).message ?? '');
+const toRemoveMessage = () => 'Access couldn’t be removed. Check your connection and try again.';
 
 /** The branch's admins, and the changes the SB board admin can make to them. */
 export function useAdmins(isEnabled: boolean) {
-  const [admins, setAdmins] = useState<AdminRow[]>();
-  const [hasLoadFailed, setHasLoadFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  const [isSaving, setIsSaving] = useState(false);
-  const [failure, setFailure] = useState<string>();
+  const { data, isError, refetch } = useScreenQuery({
+    queryKey: queryKeys.admins,
+    queryFn: fetchAdmins,
+    enabled: isEnabled,
+  });
+  const granting = useAction(AFFECTED, toGrantMessage);
+  const removing = useAction(AFFECTED, toRemoveMessage);
 
-  useEffect(() => {
-    if (!supabase || !isEnabled) return;
-
-    let isCurrent = true;
-
-    supabase.rpc('list_admins').then(({ data, error }) => {
-      if (!isCurrent) return;
-      setHasLoadFailed(error !== null);
-      if (!error) setAdmins(data as AdminRow[]);
-    });
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [isEnabled, attempt]);
-
-  const reload = useCallback(() => {
-    setHasLoadFailed(false);
-    setAttempt((count) => count + 1);
-  }, []);
-
-  /** Resolves to `true` once the access is saved. */
-  async function grant(subunitId: SubunitId, email: string) {
-    if (!supabase) {
-      setFailure(UNCONFIGURED_MESSAGE);
-      return false;
-    }
-
-    setIsSaving(true);
-    setFailure(undefined);
-    const { error } = await supabase.rpc('grant_admin', {
-      target_subunit: subunitId,
-      target_email: email,
-    });
-    setIsSaving(false);
-
-    if (error) {
-      setFailure(getGrantFailure(error.message));
-      return false;
-    }
-
-    reload();
-    return true;
-  }
-
-  async function remove(subunitId: SubunitId) {
-    if (!supabase) return;
-
-    setFailure(undefined);
-    const { error } = await supabase.from('admin_roles').delete().eq('subunit_id', subunitId);
-
-    if (error) setFailure('Access couldn’t be removed. Check your connection and try again.');
-    reload();
-  }
-
-  return { admins, hasLoadFailed, reload, grant, remove, isSaving, failure };
+  return {
+    admins: data,
+    hasLoadFailed: isError,
+    reload: () => void refetch(),
+    /** Resolves to `true` once the access is saved. */
+    grant: (subunitId: SubunitId, email: string) =>
+      granting.run(() => grantAdmin(subunitId, email)),
+    remove: (subunitId: SubunitId) => removing.run(() => removeAdmin(subunitId)),
+    isSaving: granting.isBusy,
+    failure: granting.failure ?? removing.failure,
+  };
 }

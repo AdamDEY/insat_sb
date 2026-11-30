@@ -1,6 +1,9 @@
-import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { createContext, use, useCallback, useMemo } from 'react';
 
-import { supabase } from '@/lib/supabase';
+import { fetchAdminRole } from '@/lib/admins-api';
+import { queryClient } from '@/lib/query-client';
+import { queryKeys } from '@/lib/query-keys';
 import type { SubunitId } from '@/types/subunit';
 
 type AdminRole = {
@@ -21,31 +24,13 @@ export function useAdminRole() {
  * is what protects the data. A failed refresh keeps the last known answer.
  */
 export function useAdminRoleSource(userId: string | undefined): AdminRole {
-  const [result, setResult] = useState<{ userId: string; subunitId: SubunitId | null }>();
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    if (!supabase || !userId) return;
-
-    let isCurrent = true;
-
-    supabase
-      .from('admin_roles')
-      .select('subunit_id')
-      .eq('user_id', userId)
-      .maybeSingle<{ subunit_id: SubunitId }>()
-      .then(({ data, error }) => {
-        if (isCurrent && !error) setResult({ userId, subunitId: data?.subunit_id ?? null });
-      });
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [userId, attempt]);
-
-  // Never hand one account the role loaded for another.
-  const subunitId = userId && result?.userId === userId ? result.subunitId : null;
-  const refresh = useCallback(() => setAttempt((count) => count + 1), []);
+  // The root layout is above the query provider, so the client is passed in.
+  const { data, refetch } = useQuery(
+    { queryKey: queryKeys.adminRole(userId), queryFn: fetchAdminRole, enabled: Boolean(userId) },
+    queryClient,
+  );
+  const subunitId = userId ? (data ?? null) : null;
+  const refresh = useCallback(() => void refetch(), [refetch]);
 
   return useMemo(() => ({ subunitId, refresh }), [subunitId, refresh]);
 }

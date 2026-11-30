@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import { AdminFormScreen } from '@/components/admin-form-screen';
 import { AppButton } from '@/components/app-button';
@@ -11,17 +11,17 @@ import { FormSection } from '@/components/form-section';
 import { StatusPill } from '@/components/status-pill';
 import { useAction } from '@/hooks/useAction';
 import { useAdminHost } from '@/hooks/useAdminHost';
-import { useAsyncData } from '@/hooks/useAsyncData';
+import { useEvent } from '@/hooks/useEvent';
 import { formatShortDate, toAdminEventRow } from '@/lib/events';
-import { deleteDraftEvent, fetchEvent, setEventStatus } from '@/lib/events-api';
+import { deleteDraftEvent, setEventStatus } from '@/lib/events-api';
+import { queryKeys } from '@/lib/query-keys';
 
 /** One event as its admin sees it: figures, then publish, cancel or delete. */
 export default function ManageEventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { hostLabel } = useAdminHost();
-  const load = useCallback(() => fetchEvent(id), [id]);
-  const { data: event, hasFailed, reload } = useAsyncData(load);
-  const { run, isBusy, failure } = useAction();
+  const { data: event, isError, refetch } = useEvent(id);
+  const { run, isBusy, failure } = useAction([queryKeys.events]);
   const [confirming, setConfirming] = useState<'cancel' | 'delete'>();
 
   const leave = () => {
@@ -49,9 +49,7 @@ export default function ManageEventScreen() {
               size="md"
               className="flex-1"
               isDisabled={isBusy}
-              onPress={async () => {
-                if (await run(() => setEventStatus(event.id, 'published'))) reload();
-              }}
+              onPress={() => void run(() => setEventStatus(event.id, 'published'))}
             />
           </>
         ) : event?.status === 'published' ? (
@@ -67,7 +65,7 @@ export default function ManageEventScreen() {
           <AppButton label="Back" variant="outline" size="md" className="flex-1" onPress={leave} />
         )
       }>
-      <DataState isLoading={event === undefined} hasFailed={hasFailed} onRetry={reload} />
+      <DataState isLoading={event === undefined} hasFailed={isError} onRetry={() => void refetch()} />
       {event === null ? <AppText>This event no longer exists.</AppText> : null}
       {event ? (
         <>
@@ -103,8 +101,8 @@ export default function ManageEventScreen() {
           if (!event || !action) return;
           if (action === 'delete') {
             if (await run(() => deleteDraftEvent(event.id))) leave();
-          } else if (await run(() => setEventStatus(event.id, 'cancelled'))) {
-            reload();
+          } else {
+            await run(() => setEventStatus(event.id, 'cancelled'));
           }
         }}
       />

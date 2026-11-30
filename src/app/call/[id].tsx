@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import { AppButton } from '@/components/app-button';
 import { AppText } from '@/components/app-text';
@@ -13,38 +13,46 @@ import { ScreenHeader } from '@/components/screen-header';
 import { SectionHeading } from '@/components/section-heading';
 import { SUBUNITS } from '@/data/subunits';
 import { useAction } from '@/hooks/useAction';
-import { useAsyncData } from '@/hooks/useAsyncData';
+import { useCall } from '@/hooks/useCall';
+import { useMyApplications } from '@/hooks/useMyApplications';
 import { getCallMeta, isCallOpen } from '@/lib/calls';
-import { applyToCall, fetchCall } from '@/lib/calls-api';
+import { applyToCall } from '@/lib/calls-api';
+import { queryKeys } from '@/lib/query-keys';
 
 /** Screens 21 and 22 of the design: an open call and the application to one or more positions. */
 export default function OpenCallScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const load = useCallback(() => fetchCall(id), [id]);
-  const { data, hasFailed, reload } = useAsyncData(load);
-  const { run, isBusy, failure } = useAction();
+  const { data: call, isError, refetch } = useCall(id);
+  const mine = useMyApplications();
+  const { run, isBusy, failure } = useAction([queryKeys.applications, queryKeys.calls]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [motivation, setMotivation] = useState('');
-  const call = data?.call;
+  const applications = mine.data?.filter((application) => application.callId === id);
 
-  if (!call) {
+  if (!call || !applications) {
     return (
       <Screen>
-        <ScreenHeader title={data ? 'Call not found' : 'Open call'} showBack />
-        <DataState isLoading={!data} hasFailed={hasFailed} onRetry={reload} />
+        <ScreenHeader title={call === null ? 'Call not found' : 'Open call'} showBack />
+        <DataState
+          isLoading={call !== null}
+          hasFailed={isError || mine.isError}
+          onRetry={() => {
+            void refetch();
+            void mine.refetch();
+          }}
+        />
       </Screen>
     );
   }
 
   const isOpen = isCallOpen(call);
-  const canApply = isOpen && data.applications.length < call.positions.length;
+  const canApply = isOpen && applications.length < call.positions.length;
   const count = selectedIds.length;
 
   const apply = async () => {
     if (await run(() => applyToCall(call.id, selectedIds, motivation))) {
       setSelectedIds([]);
       setMotivation('');
-      reload();
     }
   };
 
@@ -73,7 +81,7 @@ export default function OpenCallScreen() {
       <SectionHeading title={canApply ? 'Choose one or more positions' : 'Positions'} />
       <PositionPicker
         positions={call.positions}
-        applications={data.applications}
+        applications={applications}
         selectedIds={selectedIds}
         onChange={setSelectedIds}
         isDisabled={!isOpen}

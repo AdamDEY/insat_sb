@@ -16,6 +16,7 @@ import { useAction } from '@/hooks/useAction';
 import { useAdminHost } from '@/hooks/useAdminHost';
 import { getCallErrors } from '@/lib/calls';
 import { createCall } from '@/lib/calls-api';
+import { queryKeys } from '@/lib/query-keys';
 import type { CallDraft } from '@/types/call';
 
 const EMPTY_CALL: CallDraft = {
@@ -29,7 +30,7 @@ export default function CreateCallScreen() {
   const { hostId, hostLabel } = useAdminHost();
   const [draft, setDraft] = useState(EMPTY_CALL);
   const [showsErrors, setShowsErrors] = useState(false);
-  const { run, isBusy, failure } = useAction();
+  const { run, isBusy, failure } = useAction([queryKeys.calls]);
   const errors = showsErrors ? getCallErrors(draft) : {};
 
   const setPosition = (key: number, change: { title?: string; seats?: string }) =>

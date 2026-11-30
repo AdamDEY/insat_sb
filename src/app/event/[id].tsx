@@ -2,7 +2,7 @@ import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { cn, type BottomSheetRef } from 'heroui-native';
 import { Calendar, MapPin } from 'lucide-react-native';
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -18,10 +18,11 @@ import { Screen } from '@/components/screen';
 import { ScreenHeader } from '@/components/screen-header';
 import { SUBUNITS } from '@/data/subunits';
 import { useAction } from '@/hooks/useAction';
-import { useAsyncData } from '@/hooks/useAsyncData';
+import { useEvent } from '@/hooks/useEvent';
 import { getDateParts } from '@/lib/date';
 import { formatShortDate, getRegistrationInfo } from '@/lib/events';
-import { cancelRegistration, fetchEvent, registerForEvent } from '@/lib/events-api';
+import { cancelRegistration, registerForEvent } from '@/lib/events-api';
+import { queryKeys } from '@/lib/query-keys';
 
 // The design reserves 52 above the buttons on the coloured hero and 30 below the bar.
 const MIN_TOP_INSET = 52;
@@ -45,9 +46,8 @@ export default function EventDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
-  const load = useCallback(() => fetchEvent(id), [id]);
-  const { data: event, hasFailed, reload } = useAsyncData(load);
-  const { run, isBusy, failure } = useAction();
+  const { data: event, isError, refetch } = useEvent(id);
+  const { run, isBusy, failure } = useAction([queryKeys.events]);
   const sheetRef = useRef<BottomSheetRef>(null);
   const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
 
@@ -55,7 +55,7 @@ export default function EventDetailsScreen() {
     return (
       <Screen>
         <ScreenHeader title={event === null ? 'Event not found' : 'Event'} showBack />
-        <DataState isLoading={event === undefined} hasFailed={hasFailed} onRetry={reload} />
+        <DataState isLoading={event === undefined} hasFailed={isError} onRetry={() => void refetch()} />
       </Screen>
     );
   }
@@ -141,10 +141,7 @@ export default function EventDetailsScreen() {
         isBusy={isBusy}
         failure={failure}
         onConfirm={async () => {
-          if (await run(() => registerForEvent(event.id))) {
-            sheetRef.current?.dismiss();
-            reload();
-          }
+          if (await run(() => registerForEvent(event.id))) sheetRef.current?.dismiss();
         }}
       />
       <ConfirmDialog
@@ -156,7 +153,7 @@ export default function EventDetailsScreen() {
         onCancel={() => setIsConfirmingCancel(false)}
         onConfirm={async () => {
           setIsConfirmingCancel(false);
-          if (await run(() => cancelRegistration(event.id))) reload();
+          await run(() => cancelRegistration(event.id));
         }}
       />
     </View>

@@ -8,19 +8,18 @@ import { Screen } from '@/components/screen';
 import { ScreenHeader } from '@/components/screen-header';
 import { StatusPill } from '@/components/status-pill';
 import { SubunitTag } from '@/components/subunit-tag';
-import { useAsyncData } from '@/hooks/useAsyncData';
+import { useEvents } from '@/hooks/useEvents';
 import { formatShortDate } from '@/lib/events';
-import { fetchEvents } from '@/lib/events-api';
 
 /** The member's registrations with their ticket codes. The QR code comes with scanning. */
 export default function TicketsScreen() {
-  const { data, hasFailed, reload } = useAsyncData(fetchEvents);
+  const { data, isError, refetch } = useEvents();
   const tickets = data?.filter((event) => event.registration);
 
   return (
     <Screen>
       <ScreenHeader title="Tickets" />
-      <DataState isLoading={!tickets} hasFailed={hasFailed} onRetry={reload} />
+      <DataState isLoading={!tickets} hasFailed={isError} onRetry={() => void refetch()} />
       {tickets?.length === 0 ? (
         <AppText>No tickets yet. Register for an event from Home.</AppText>
       ) : null}

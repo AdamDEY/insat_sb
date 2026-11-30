@@ -1,0 +1,13 @@
+/** Cache keys. A short key, such as `events`, also covers everything filed under it. */
+export const queryKeys = {
+  profile: ['profile'],
+  adminRoles: ['admin-role'],
+  adminRole: (userId?: string) => ['admin-role', userId] as const,
+  admins: ['admins'],
+  events: ['events'],
+  event: (id: string) => ['events', id] as const,
+  calls: ['calls'],
+  call: (id: string) => ['calls', id] as const,
+  applications: ['applications'],
+  applicants: (callId: string) => ['applicants', callId] as const,
+} as const;
