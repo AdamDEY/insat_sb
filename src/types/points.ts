@@ -1,3 +1,5 @@
+import type { SubunitId } from '@/types/subunit';
+
 export type PointsSource = 'attendance' | 'contribution' | 'position';
 
 export type PointsRule = {
@@ -13,6 +15,11 @@ export type PointsRule = {
 
 export type ContributionRuleId = 'lead' | 'trainer' | 'organizer' | 'media' | 'logistics';
 
+export type PositionRuleId = 'sb-board' | 'chair' | 'committee';
+
+/** The rules an admin can award by hand. */
+export type AwardRuleId = ContributionRuleId | PositionRuleId;
+
 export type AuditEntry = {
   id: string;
   /** Points as logged, e.g. "+5". */
@@ -26,11 +33,19 @@ export type AuditEntry = {
   canRevoke: boolean;
 };
 
-/** Contribution points to give to one or several members. */
+/** Points to give to one or several members. */
 export type AwardDraft = {
   memberIds: readonly string[];
-  ruleId: ContributionRuleId;
-  /** Missing for club work outside an event. */
-  eventId?: string;
   note: string;
-};
+} & (
+  | {
+      ruleId: ContributionRuleId;
+      /** Missing for club work outside an event. */
+      eventId?: string;
+    }
+  | {
+      ruleId: PositionRuleId;
+      /** Where the position is held. */
+      subunitId: SubunitId;
+    }
+);

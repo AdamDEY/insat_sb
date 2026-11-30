@@ -1,4 +1,4 @@
-import type { ContributionRuleId } from '@/types/points';
+import type { AwardRuleId } from '@/types/points';
 import type { SubunitId } from '@/types/subunit';
 
 export type ActivitySummary = {
@@ -20,7 +20,9 @@ export type PointsOutcome =
 /** Points an admin added by hand, as the database reports them. */
 export type AwardRecord = {
   id: string;
-  ruleId: ContributionRuleId;
+  ruleId: AwardRuleId;
+  /** Set for a position, e.g. "2026-S1". */
+  semester: string | null;
   points: number;
   hostId: SubunitId;
   eventTitle: string | null;

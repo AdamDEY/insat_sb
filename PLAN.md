@@ -12,7 +12,7 @@ Work on one step at a time, in order. New ideas go in [Later](#later).
 | Real data | Profile, admin roles, events, registrations, tickets, open calls and applications, cached with React Query |
 | Still sample data | None |
 | Database | All migrations applied and recorded |
-| Access rule tests | `attendance.sql`, `points.sql` and `contributions.sql` passed; the other two files in `supabase/tests/` haven’t been run |
+| Access rule tests | `attendance.sql`, `points.sql`, `contributions.sql` and `positions.sql` passed; `admin_roles.sql` and `events_and_open_calls.sql` haven’t been run |
 
 Screen numbers refer to the table in `DESIGN.md`.
 
@@ -123,7 +123,11 @@ Rules are in `DESIGN.md`, section 10.
 - [x] Apply `supabase/migrations/20261130170000_contribution_points.sql`
 - [x] Record it in the migration history
 - [x] Run `supabase/tests/contributions.sql`: passed
-- [ ] Position points per semester
+- [x] Decide (positions): semester 1 is August to December, semester 2 January to July; only the SB board admin gives them; one per member, per subunit, per semester
+- [x] Position points per semester: code written, untried with real data
+- [x] Apply `supabase/migrations/20261130180000_position_points.sql`
+- [x] Record it in the migration history
+- [x] Run `supabase/tests/positions.sql`: passed
 
 **Done when:** every point shows where it came from.
 

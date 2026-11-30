@@ -10,3 +10,9 @@ export const ADMIN_POSITION_LONG = 'Vice Chair Technical Activities';
 export const SUBUNIT_OPTIONS: readonly Option[] = (
   ['cs', 'ras', 'ias', 'pes', 'aess', 'sight', 'embs', 'wie'] satisfies SubunitId[]
 ).map((id) => ({ value: id, label: SUBUNITS[id].name }));
+
+/** Every host, the SB board first. */
+export const HOST_OPTIONS: readonly Option[] = [
+  { value: 'sb', label: SUBUNITS.sb.name },
+  ...SUBUNIT_OPTIONS,
+];

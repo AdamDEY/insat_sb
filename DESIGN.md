@@ -385,7 +385,7 @@ Screen recipe (light):
 | | Organizing team member | +15 |
 | | Design, media or communication | +10 |
 | | Setup, logistics or cleaning the local | +5 |
-| Positions (per semester, SB approval) | SB executive board | +40 |
+| Positions (per semester: Aug–Dec, Jan–Jul; SB approval) | SB executive board | +40 |
 | | Subunit chair or secretary | +30 |
 | | Committee member | +20 |
 
