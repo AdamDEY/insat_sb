@@ -12,7 +12,7 @@ Work on one step at a time, in order. New ideas go in [Later](#later).
 | Real data | Profile, admin roles, events, registrations, tickets, open calls and applications, cached with React Query |
 | Still sample data | None |
 | Database | All migrations applied and recorded |
-| Access rule tests | `attendance.sql`, `points.sql`, `contributions.sql`, `positions.sql`, `ranking.sql` and `notifications.sql` passed; `admin_roles.sql` and `events_and_open_calls.sql` haven’t been run |
+| Access rule tests | All files in `supabase/tests/` have passed |
 
 Screen numbers refer to the table in `DESIGN.md`.
 
@@ -40,14 +40,14 @@ Steps 1–6 make a usable first version. Steps 7–9 can wait if there is a dead
 
 **Done when:** two accounts each see their own name.
 
-### [ ] 2. Roles and admin access (14, 18)
+### [x] 2. Roles and admin access (14, 18)
 
 - [x] Decide: who is the first admin, and who can grant admin rights
   - The first admin is the student branch's Vice Chair Technical Activities
   - They then grant admin access to each subunit's Vice Chair Technical Activities
-  - Assumed, to confirm: one admin per subunit, one role per person, only the branch admin gives or removes access, and a subunit admin manages only their subunit
+  - Confirmed: one admin per subunit and one for the SB board, one role per person, only the branch admin gives or removes access, and a subunit admin manages only their subunit
 - [x] Store roles per subunit, enforced by row level security
-- [ ] Run `supabase/tests/admin_roles.sql` (not run yet)
+- [x] Run `supabase/tests/admin_roles.sql`: passed
 - [x] Try giving and removing access with a second account
 - [x] Make one account the first admin
 - [x] Guard the admin routes; "Open admin side" now shows only to admins
@@ -60,7 +60,7 @@ Steps 1–6 make a usable first version. Steps 7–9 can wait if there is a dead
 - [x] Migration written: events and access rules
 - [x] Apply the migration
 - [x] Record it in the migration history
-- [ ] Run `supabase/tests/events_and_open_calls.sql`
+- [x] Run `supabase/tests/events_and_open_calls.sql`: passed
 - [x] Admins publish events (tried); drafts, cancelling and deleting are untried
 - [x] Home and event details read real events
 - [x] Admin dashboard shows real events; the Events tab is untried
@@ -170,7 +170,6 @@ Rules are in `DESIGN.md`, section 10.
 
 ## Needed from you
 
-- Step 2: confirm the assumed admin rules, and run the access tests.
 - Any new screen: the design canvas link.
 
 ## Later
