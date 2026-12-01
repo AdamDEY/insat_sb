@@ -16,6 +16,7 @@ export const queryKeys = {
   applications: ['applications'],
   points: ['points'],
   ranking: ['ranking'],
+  notifications: ['notifications'],
   pointsLog: ['points-log'],
   /** Holds other members' names, so it's never saved on the phone. */
   memberSearch: (search: string, eventId?: string) => ['member-search', search, eventId] as const,
