@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,12 +10,14 @@ import { ScoreCard } from '@/components/score-card';
 import { Screen } from '@/components/screen';
 import { SubunitPointsCard } from '@/components/subunit-points-card';
 import { useMyPoints } from '@/hooks/useMyPoints';
+import { useRanking } from '@/hooks/useRanking';
 import { toActivity } from '@/lib/activity';
 
-/** Screen 09 of the design. The rank tile gets a destination when screen 10 exists. */
+/** Screen 09 of the design. */
 export default function ActivityScreen() {
   const insets = useSafeAreaInsets();
   const { data, isError, refetch } = useMyPoints();
+  const { data: ranking } = useRanking();
   // Worked out on each render, so the season and month follow the clock.
   const activity = data ? toActivity(data) : undefined;
 
@@ -34,7 +37,14 @@ export default function ActivityScreen() {
 
         {activity ? (
           <>
-            <ScoreCard summary={activity.summary} />
+            <ScoreCard
+              summary={{
+                ...activity.summary,
+                rank: ranking?.me?.place,
+                rankedMembers: ranking?.total,
+              }}
+              onRankPress={() => router.push('/ranking')}
+            />
 
             <View className="flex-row gap-2">
               {activity.stats.map((stat) => (

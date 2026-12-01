@@ -24,7 +24,11 @@ const SOURCES: readonly PointsSource[] = ['attendance', 'contribution', 'positio
 export default function AdminPointsScreen() {
   const { hostId, hostLabel } = useAdminHost();
   const { data: log, isError, refetch } = usePointsLog();
-  const { run, isBusy, failure } = useAction([queryKeys.pointsLog, queryKeys.points]);
+  const { run, isBusy, failure } = useAction([
+    queryKeys.pointsLog,
+    queryKeys.points,
+    queryKeys.ranking,
+  ]);
 
   return (
     <AdminTabScreen

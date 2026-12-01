@@ -1,4 +1,4 @@
-import { ControlField, ListGroup, Separator } from 'heroui-native';
+import { ListGroup, Separator } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
@@ -14,8 +14,6 @@ type ProfileMenuProps = {
   onApplicationsPress?: () => void;
   /** Leave out to hide "My certificates". */
   certificatesAvailable?: number;
-  showsNameInRankings: boolean;
-  onShowsNameInRankingsChange: (value: boolean) => void;
   onSignOut: () => void;
 };
 
@@ -24,8 +22,6 @@ export function ProfileMenu({
   applicationsUnderReview,
   onApplicationsPress,
   certificatesAvailable,
-  showsNameInRankings,
-  onShowsNameInRankingsChange,
   onSignOut,
 }: ProfileMenuProps) {
   return (
@@ -62,14 +58,6 @@ export function ProfileMenu({
         </>
       ) : null}
       <MenuRow label="Notification preferences" />
-      <Separator />
-      <ControlField
-        isSelected={showsNameInRankings}
-        onSelectedChange={onShowsNameInRankingsChange}
-        className={ROW}>
-        <AppText className="flex-1 font-medium text-ink">Show my name in rankings</AppText>
-        <ControlField.Indicator variant="checkbox" />
-      </ControlField>
       <Separator />
       <MenuRow label="Download my attendance data" />
       <Separator />

@@ -5,7 +5,7 @@ export type ActivitySummary = {
   season: string;
   score: number;
   scoreThisMonth: number;
-  /** Position in the TSYP ranking, and how many members are ranked. Missing until it exists. */
+  /** Position in the TSYP ranking, and how many members are ranked. Missing while unranked. */
   rank?: number;
   rankedMembers?: number;
 };
