@@ -55,7 +55,7 @@ export default function AddPointsScreen() {
   const chosenSubunit = subunitOptions.find((option) => option.value === subunit);
   const subunitId = ruleId === 'sb-board' ? 'sb' : chosenSubunit?.value;
   const search = useMemberSearch(query, eventId);
-  const { run, isBusy, failure } = useAction([queryKeys.points, queryKeys.pointsLog]);
+  const { run, isBusy, failure } = useAction([queryKeys.points, queryKeys.pointsLog, queryKeys.ranking]);
 
   const eventOptions = [
     NO_EVENT,

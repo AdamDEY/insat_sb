@@ -2,17 +2,17 @@
 
 Work on one step at a time, in order. New ideas go in [Later](#later).
 
-**Current step: 6. Points** (step 5 still needs the airplane mode test)
+**Current step: 7. TSYP ranking** (still to try in the app: points and ranking; step 5 needs the airplane mode test)
 
 ## Status on 2026-11-30
 
 | Area | Status |
 |---|---|
-| Screens still to build | 01, 08, 10 |
+| Screens still to build | 01, 08 |
 | Real data | Profile, admin roles, events, registrations, tickets, open calls and applications, cached with React Query |
 | Still sample data | None |
 | Database | All migrations applied and recorded |
-| Access rule tests | `attendance.sql`, `points.sql`, `contributions.sql` and `positions.sql` passed; `admin_roles.sql` and `events_and_open_calls.sql` haven’t been run |
+| Access rule tests | `attendance.sql`, `points.sql`, `contributions.sql`, `positions.sql` and `ranking.sql` passed; `admin_roles.sql` and `events_and_open_calls.sql` haven’t been run |
 
 Screen numbers refer to the table in `DESIGN.md`.
 
@@ -133,8 +133,11 @@ Rules are in `DESIGN.md`, section 10.
 
 ### [ ] 7. TSYP ranking (10)
 
-- [ ] Ranking with tie-breakers
-- [ ] Setting to show or hide your name
+- [x] Decide: anyone with points above zero is ranked; no quota or freeze date yet; names are always shown, so the setting was removed
+- [x] Ranking screen (10) with tie-breakers: code written, untried with real data
+- [x] Apply `supabase/migrations/20261130190000_ranking.sql`
+- [x] Record it in the migration history
+- [x] Run `supabase/tests/ranking.sql` and `supabase/tests/points.sql`: both passed
 
 **Done when:** the order matches the rules in `DESIGN.md`.
 
@@ -169,4 +172,5 @@ Rules are in `DESIGN.md`, section 10.
 ## Later
 
 - The notification bell on Home does nothing yet.
-- Profile: "+ Edit", "Notification preferences" and "Download my attendance data" do nothing, and "Show my name in rankings" isn't saved.
+- Profile: "+ Edit", "Notification preferences" and "Download my attendance data" do nothing.
+- TSYP ranking: seat quota, freeze date and "Request a review".

@@ -1,5 +1,4 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AppButton } from '@/components/app-button';
@@ -22,8 +21,6 @@ export default function ProfileScreen() {
   // Picks up access given or removed since the app opened.
   useFocusEffect(refreshAdminRole);
   const { data: applications } = useMyApplications();
-  // Not saved yet: there's no ranking to hide a name from.
-  const [showsName, setShowsName] = useState(true);
 
   // This device only. Ending the session sends the root layout to sign in and drops the history.
   const signOut = () => void supabase?.auth.signOut({ scope: 'local' });
@@ -57,8 +54,6 @@ export default function ProfileScreen() {
           applications?.filter((item) => item.status === 'under_review').length ?? 0
         }
         onApplicationsPress={() => router.push('/applications')}
-        showsNameInRankings={showsName}
-        onShowsNameInRankingsChange={setShowsName}
         onSignOut={signOut}
       />
       {adminSubunitId ? (

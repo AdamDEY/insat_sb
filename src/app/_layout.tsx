@@ -49,6 +49,7 @@ export default function RootLayout() {
                   <Stack.Screen name="ticket/[id]" />
                   <Stack.Screen name="call/[id]" />
                   <Stack.Screen name="applications" />
+                  <Stack.Screen name="ranking" />
                 </Stack.Protected>
                 <Stack.Protected guard={isSignedIn && isAdmin}>
                   <Stack.Screen name="admin" />

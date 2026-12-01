@@ -10,7 +10,7 @@ type ScoreCardProps = {
   onRankPress?: () => void;
 };
 
-/** The member's activity score, with their TSYP position beside it once there is one. */
+/** The member's activity score, beside their TSYP position and the way to the ranking. */
 export function ScoreCard({ summary, onRankPress }: ScoreCardProps) {
   const { score, scoreThisMonth, rank, rankedMembers } = summary;
 
@@ -27,7 +27,7 @@ export function ScoreCard({ summary, onRankPress }: ScoreCardProps) {
           {getPointsInfo(scoreThisMonth).label} this month
         </AppText>
       </View>
-      {rank === undefined ? null : (
+      {rank === undefined && !onRankPress ? null : (
         <Pressable
           accessible
           disabled={!onRankPress}
@@ -38,10 +38,10 @@ export function ScoreCard({ summary, onRankPress }: ScoreCardProps) {
             TSYP ranking
           </AppText>
           <AppText variant="titleM" className="mt-0.5 text-on-navy">
-            #{rank}
+            {rank === undefined ? '–' : `#${rank}`}
           </AppText>
           <AppText variant="nav" className="text-on-navy-secondary">
-            of {rankedMembers}
+            {rank === undefined ? 'Not ranked' : `of ${rankedMembers}`}
             {onRankPress ? ' · view' : ''}
           </AppText>
         </Pressable>
