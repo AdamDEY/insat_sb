@@ -8,11 +8,11 @@ Work on one step at a time, in order. New ideas go in [Later](#later).
 
 | Area | Status |
 |---|---|
-| Screens still to build | 08 |
+| Screens still to build | None |
 | Real data | Profile, admin roles, events, registrations, tickets, open calls and applications, cached with React Query |
 | Still sample data | None |
 | Database | All migrations applied and recorded |
-| Access rule tests | `attendance.sql`, `points.sql`, `contributions.sql`, `positions.sql` and `ranking.sql` passed; `admin_roles.sql` and `events_and_open_calls.sql` haven’t been run |
+| Access rule tests | `attendance.sql`, `points.sql`, `contributions.sql`, `positions.sql`, `ranking.sql` and `notifications.sql` passed; `admin_roles.sql` and `events_and_open_calls.sql` haven’t been run |
 
 Screen numbers refer to the table in `DESIGN.md`.
 
@@ -152,7 +152,11 @@ Rules are in `DESIGN.md`, section 10.
 ### [ ] 9. Notifications and welcome (01, 08)
 
 - [x] Welcome screen (01): without the design’s “verified badges” line, since badges don’t exist yet
-- [ ] Notifications list
+- [x] Decide: new event (followed subunits, everyone for the SB board), cancellation, seat from the waitlist, application decision, points added or revoked; no push notifications
+- [x] Notifications list (08) and bell: code written, untried with real data
+- [x] Apply `supabase/migrations/20261201100000_notifications.sql`
+- [x] Record it in the migration history
+- [x] Run `supabase/tests/notifications.sql`: passed
 
 **Done when:** both work, with real notifications.
 
@@ -171,6 +175,6 @@ Rules are in `DESIGN.md`, section 10.
 
 ## Later
 
-- The notification bell on Home does nothing yet.
+- Push notifications, reminders, room changes and achievements.
 - Profile: "+ Edit", "Notification preferences" and "Download my attendance data" do nothing.
 - TSYP ranking: seat quota, freeze date and "Request a review".

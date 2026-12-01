@@ -16,6 +16,7 @@ import { FEED_KIND_OPTIONS } from '@/data/home-feed';
 import { SUBUNITS } from '@/data/subunits';
 import { useCalls } from '@/hooks/useCalls';
 import { useEvents } from '@/hooks/useEvents';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useNow } from '@/hooks/useNow';
 import { useProfile } from '@/hooks/useProfile';
 import { getCallMeta, isCallOpen } from '@/lib/calls';
@@ -28,7 +29,7 @@ import type { FeedFilters } from '@/types/feed';
 const MIN_TOP_INSET = 56;
 const TOP_GAP = 8;
 
-/** Screen 04 of the design. Notifications aren't built yet. */
+/** Screen 04 of the design. */
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const profileState = useProfile();
@@ -37,6 +38,8 @@ export default function HomeScreen() {
     setFilters((current) => ({ ...current, [key]: value }));
   const events = useEvents();
   const openCalls = useCalls();
+  const notifications = useNotifications();
+  const unreadCount = notifications.data?.filter((item) => !item.isRead).length ?? 0;
   const isLoaded = events.data !== undefined && openCalls.data !== undefined;
 
   const now = useNow();
@@ -69,7 +72,10 @@ export default function HomeScreen() {
               {profileState.status === 'ready' ? `Hi ${profileState.profile.firstName}` : 'Hi'}
             </AppText>
           </View>
-          <NotificationButton unreadCount={0} />
+          <NotificationButton
+            unreadCount={unreadCount}
+            onPress={() => router.push('/notifications')}
+          />
         </View>
 
         <View className="mt-4 px-gutter">

@@ -6,7 +6,7 @@ import { queryClient } from '@/lib/query-client';
 import { queryKeys } from '@/lib/query-keys';
 import { ticketsQuery } from '@/lib/tickets-query';
 
-const LIVE_TABLES = ['events', 'open_calls', 'attendance', 'point_awards'] as const;
+const LIVE_TABLES = ['events', 'open_calls', 'attendance', 'point_awards', 'notifications'] as const;
 
 function markOutOfDate() {
   void queryClient.invalidateQueries({ queryKey: queryKeys.events });
@@ -16,6 +16,7 @@ function markOutOfDate() {
   void queryClient.invalidateQueries({ queryKey: queryKeys.points });
   void queryClient.invalidateQueries({ queryKey: queryKeys.pointsLog });
   void queryClient.invalidateQueries({ queryKey: queryKeys.ranking });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.notifications });
 }
 
 /**
