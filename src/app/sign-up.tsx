@@ -155,7 +155,7 @@ export default function SignUpScreen() {
         </View>
         <FormField
           label="IEEE member number"
-          hint="Optional · unlocks the verified member badge"
+          hint="Optional"
           placeholder="e.g. 98765432"
           value={draft.ieeeNumber}
           onChangeText={(ieeeNumber) => setField('ieeeNumber', ieeeNumber)}

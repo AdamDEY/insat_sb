@@ -34,7 +34,7 @@ export default function SignInScreen() {
   };
 
   return (
-    <OnboardingScreen showBack={false}>
+    <OnboardingScreen>
       <AppText variant="titleXl" accessibilityRole="header" className="mt-8">
         Welcome back
       </AppText>

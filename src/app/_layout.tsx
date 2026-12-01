@@ -43,7 +43,8 @@ export default function RootLayout() {
                * guards navigation; row level security protects the data.
                */}
               <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Protected guard={isSignedIn}>
+                {/* Named, because the router would otherwise pick a signed-out screen itself. */}
+                <Stack.Protected guard={isSignedIn} redirectTo="/welcome">
                   <Stack.Screen name="(member)" />
                   <Stack.Screen name="event/[id]" />
                   <Stack.Screen name="ticket/[id]" />
@@ -51,13 +52,16 @@ export default function RootLayout() {
                   <Stack.Screen name="applications" />
                   <Stack.Screen name="ranking" />
                 </Stack.Protected>
-                <Stack.Protected guard={isSignedIn && isAdmin}>
+                <Stack.Protected
+                  guard={isSignedIn && isAdmin}
+                  redirectTo={isSignedIn ? undefined : '/welcome'}>
                   <Stack.Screen name="admin" />
                 </Stack.Protected>
                 <Stack.Protected guard={!isSignedIn}>
                   {/* Where signed-out people start. A link to a guarded screen can stack a second
                       copy, so there's nothing to swipe back to. */}
-                  <Stack.Screen name="sign-in" options={{ gestureEnabled: false }} />
+                  <Stack.Screen name="welcome" options={{ gestureEnabled: false }} />
+                  <Stack.Screen name="sign-in" />
                   <Stack.Screen name="sign-up" />
                 </Stack.Protected>
               </Stack>

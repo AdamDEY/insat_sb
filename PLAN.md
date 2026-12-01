@@ -2,13 +2,13 @@
 
 Work on one step at a time, in order. New ideas go in [Later](#later).
 
-**Current step: 7. TSYP ranking** (still to try in the app: points and ranking; step 5 needs the airplane mode test)
+**Current step: 9. Notifications and welcome** (still to try in the app: points and ranking; step 5 needs the airplane mode test)
 
 ## Status on 2026-11-30
 
 | Area | Status |
 |---|---|
-| Screens still to build | 01, 08 |
+| Screens still to build | 08 |
 | Real data | Profile, admin roles, events, registrations, tickets, open calls and applications, cached with React Query |
 | Still sample data | None |
 | Database | All migrations applied and recorded |
@@ -151,7 +151,7 @@ Rules are in `DESIGN.md`, section 10.
 
 ### [ ] 9. Notifications and welcome (01, 08)
 
-- [ ] Welcome screen
+- [x] Welcome screen (01): without the design’s “verified badges” line, since badges don’t exist yet
 - [ ] Notifications list
 
 **Done when:** both work, with real notifications.
