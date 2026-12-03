@@ -25,6 +25,8 @@ const MESSAGES: Record<string, string> = {
   invalid_positions: 'Choose at least one position.',
   position_full: 'Every seat for this position is taken.',
   deadline_passed: 'The deadline has passed.',
+  admin_role:
+    'Admins can’t delete their account. Ask the SB board admin to remove your admin access first.',
 };
 
 const FALLBACK = 'That didn’t work. Check your connection and try again.';

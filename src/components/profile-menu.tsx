@@ -15,6 +15,7 @@ type ProfileMenuProps = {
   /** Leave out to hide "My certificates". */
   certificatesAvailable?: number;
   onSignOut: () => void;
+  onDeleteAccount: () => void;
 };
 
 /** Account links and settings. Rows get a destination when their screens exist. */
@@ -23,6 +24,7 @@ export function ProfileMenu({
   onApplicationsPress,
   certificatesAvailable,
   onSignOut,
+  onDeleteAccount,
 }: ProfileMenuProps) {
   return (
     <ListGroup className="overflow-hidden rounded-card border border-border p-0 shadow-none">
@@ -64,6 +66,12 @@ export function ProfileMenu({
       <ListGroup.Item accessibilityRole="button" className={ROW} onPress={onSignOut}>
         <ListGroup.ItemContent>
           <AppText className="font-semibold text-danger">Sign out</AppText>
+        </ListGroup.ItemContent>
+      </ListGroup.Item>
+      <Separator />
+      <ListGroup.Item accessibilityRole="button" className={ROW} onPress={onDeleteAccount}>
+        <ListGroup.ItemContent>
+          <AppText className="font-semibold text-danger">Delete account</AppText>
         </ListGroup.ItemContent>
       </ListGroup.Item>
     </ListGroup>

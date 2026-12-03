@@ -14,3 +14,10 @@ export async function fetchProfile() {
 
   return data ? toMemberProfile(data) : null;
 }
+
+/** Deletes the signed-in account and everything that belongs to it. */
+export async function deleteAccount() {
+  const { client } = await getDb();
+  const { error } = await client.rpc('delete_account');
+  if (error) throw error;
+}
