@@ -162,6 +162,11 @@ Rules are in `DESIGN.md`, section 10.
 
 ### [ ] 10. Release
 
+- [x] Decide (account deletion): admins have their role removed first, so the SB board admin can't delete their account from the app; a seat at an upcoming event goes to the waitlist without a penalty
+- [x] Delete account from Profile: code written; a real deletion is untried
+- [x] Apply `supabase/migrations/20261203100000_delete_account.sql`
+- [x] Record it in the migration history
+- [x] Run `supabase/tests/delete_account.sql`: passed
 - [ ] Complete "Before submitting the app for review" in `CLAUDE.md`
 - [ ] Test on Android
 - [ ] Build and submit to both stores
