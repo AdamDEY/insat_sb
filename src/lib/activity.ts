@@ -99,7 +99,10 @@ function toStats(records: readonly PointsRecord[]): ActivityStat[] {
       value: minutes < HOUR_MINUTES ? formatStay(minutes) : `${Math.floor(minutes / HOUR_MINUTES)} h`,
     },
     { label: 'Show-up rate', value: showUp },
-    { label: 'Subunits', value: String(new Set(attended.map((record) => record.hostId)).size) },
+    {
+      label: 'Subunits attended',
+      value: String(new Set(attended.map((record) => record.hostId)).size),
+    },
   ];
 }
 

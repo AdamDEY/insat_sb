@@ -2,7 +2,7 @@
 
 Work on one step at a time, in order. New ideas go in [Later](#later).
 
-**Current step: 9. Notifications and welcome** (still to try in the app: points and ranking; step 5 needs the airplane mode test)
+**Current step: 10. Release** (step 5 still needs the airplane mode test; attendance points need a real event)
 
 ## Status on 2026-11-30
 
@@ -118,13 +118,13 @@ Rules are in `DESIGN.md`, section 10.
 - [x] Record it in the migration history
 - [x] Run `supabase/tests/points.sql`: passed
 - [x] Decide: admins add contribution points, never to themselves; once a day without an event; every admin sees the log and revokes only what their role covers
-- [x] Manual contribution points (16): code written, untried with real data; no photo proof
-- [x] Audit log with revoking (17): code written, untried with real data; no export
+- [x] Manual contribution points (16): tried on 3 Dec (added, seen live by the member, revoked with a reason); no photo proof
+- [x] Audit log with revoking (17): tried; no export
 - [x] Apply `supabase/migrations/20261130170000_contribution_points.sql`
 - [x] Record it in the migration history
 - [x] Run `supabase/tests/contributions.sql`: passed
 - [x] Decide (positions): semester 1 is August to December, semester 2 January to July; only the SB board admin gives them; one per member, per subunit, per semester
-- [x] Position points per semester: code written, untried with real data
+- [x] Position points per semester: tried (Committee member, CS, Aug–Dec 2026)
 - [x] Apply `supabase/migrations/20261130180000_position_points.sql`
 - [x] Record it in the migration history
 - [x] Run `supabase/tests/positions.sql`: passed
@@ -134,7 +134,7 @@ Rules are in `DESIGN.md`, section 10.
 ### [ ] 7. TSYP ranking (10)
 
 - [x] Decide: anyone with points above zero is ranked; no quota or freeze date yet; names are always shown, so the setting was removed
-- [x] Ranking screen (10) with tie-breakers: code written, untried with real data
+- [x] Ranking screen (10) with tie-breakers: tried with two ranked members; tie-breakers untried
 - [x] Apply `supabase/migrations/20261130190000_ranking.sql`
 - [x] Record it in the migration history
 - [x] Run `supabase/tests/ranking.sql` and `supabase/tests/points.sql`: both passed
@@ -149,11 +149,11 @@ Rules are in `DESIGN.md`, section 10.
 
 **Done when:** one application goes from submitted to accepted.
 
-### [ ] 9. Notifications and welcome (01, 08)
+### [x] 9. Notifications and welcome (01, 08)
 
 - [x] Welcome screen (01): without the design’s “verified badges” line, since badges don’t exist yet
 - [x] Decide: new event (followed subunits, everyone for the SB board), cancellation, seat from the waitlist, application decision, points added or revoked; no push notifications
-- [x] Notifications list (08) and bell: code written, untried with real data
+- [x] Notifications list (08) and bell: tried (points added and revoked arrive live, unread count, mark all read)
 - [x] Apply `supabase/migrations/20261201100000_notifications.sql`
 - [x] Record it in the migration history
 - [x] Run `supabase/tests/notifications.sql`: passed
