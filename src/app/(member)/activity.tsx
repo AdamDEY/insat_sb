@@ -29,7 +29,8 @@ export default function ActivityScreen() {
             My activity
           </AppText>
           <AppText variant="label" className="font-normal text-muted">
-            {activity ? `Season ${activity.summary.season} · only` : 'Only'} verified scans count
+            {activity ? `Season ${activity.summary.season} · attendance` : 'Attendance'} comes from
+            verified scans
           </AppText>
         </View>
 
